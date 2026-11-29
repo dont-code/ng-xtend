@@ -4,7 +4,7 @@
   <header class="app-header">
     <p-toolbar styleClass="app-toolbar">
       <ng-template #start>
-        <a routerLink="/" class="app-brand">
+        <a [href]="dashboardUrl()" class="app-brand">
           <img src="assets/images/logo-xtend-transparent.png" alt="Xtend" class="app-logo" />
           <span class="app-brand-text">Xtend</span>
         </a>
@@ -52,7 +52,7 @@
       [closeOnEscape]="true"
       [closable]="true">
       <ng-template #header>
-        <a routerLink="/" class="app-brand app-brand--drawer">
+        <a [href]="dashboardUrl()" class="app-brand app-brand--drawer">
           <img src="assets/images/logo-xtend-transparent.png" alt="Xtend" class="app-logo app-logo--drawer" />
           <span class="app-brand-text">Xtend</span>
         </a>

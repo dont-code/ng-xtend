@@ -1,5 +1,6 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, computed, HostListener, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { RouterOutlet } from '@angular/router';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { ToolbarModule } from '@openng/optimus-ui/toolbar';
 import { Drawer } from '@openng/optimus-ui/drawer';
@@ -11,10 +12,16 @@ import { ApplicationModelManagerService } from './application-model-manager/appl
 
 type ThemeMode = 'light' | 'dark' | 'system';
 
+/** Strips the `<base href>` part that points to the deployed apps (`/apps/<stage>/<app>/`). */
+export function dashboardUrlFromBaseHref(baseHref: string): string {
+  const appsIndex = baseHref.lastIndexOf('/apps/');
+  return appsIndex >= 0 ? baseHref.slice(0, appsIndex + 1) : baseHref;
+}
+
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, ToolbarModule, ButtonModule, Drawer, RouterLink, HostMenuComponent, Toast, MenuModule],
+  imports: [RouterOutlet, ToolbarModule, ButtonModule, Drawer, HostMenuComponent, Toast, MenuModule],
   providers: [],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
@@ -22,6 +29,14 @@ type ThemeMode = 'light' | 'dark' | 'system';
 export class AppComponent {
   leftDrawerVisible = signal<boolean>(false);
   appMgr = inject(ApplicationModelManagerService);
+  private readonly document = inject(DOCUMENT);
+
+  /**
+   * The host is deployed under `<dashboard-base>/apps/.../host/`, so the dashboard
+   * is the base href with the trailing `/apps/.../` part removed. This keeps the
+   * brand link working when dont-code is installed in a subpath.
+   */
+  readonly dashboardUrl = computed(() => dashboardUrlFromBaseHref(this.document.baseURI));
 
   readonly themeOptions: MenuItem[] = [
     {

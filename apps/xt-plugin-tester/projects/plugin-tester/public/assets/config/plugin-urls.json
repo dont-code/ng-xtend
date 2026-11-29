@@ -2,45 +2,39 @@
     "plugin":"Plugin Web",
     "urls":[
       "http://localhost:4202",
-      "https://dont-code.net/apps/latest/web-plugin",
-      "https://dont-code.net/apps/next/web-plugin"
+      "../web-plugin"
     ]},
   {
     "plugin":"Plugin International",
     "urls": [
       "http://localhost:4203",
-      "https://dont-code.net/apps/latest/intl-plugin",
-      "https://dont-code.net/apps/next/intl-plugin"
+      "../intl-plugin"
     ]},
     {
       "plugin":"Plugin Editor",
       "urls": [
         "http://localhost:4206",
-        "https://dont-code.net/apps/latest/editor-plugin",
-        "https://dont-code.net/apps/next/editor-plugin"
+        "../editor-plugin"
       ]},
     {
       "plugin":"Plugin Finance",
       "urls": [
         "http://localhost:4204",
-        "https://dont-code.net/apps/latest/finance-plugin",
-        "https://dont-code.net/apps/next/finance-plugin"
+        "../finance-plugin"
       ]
     },
     {
       "plugin":"Plugin Agenda",
       "urls":[
         "http://localhost:4205",
-        "https://dont-code.net/apps/latest/agenda-plugin",
-        "https://dont-code.net/apps/next/agenda-plugin"
+        "../agenda-plugin"
       ]
     },
     {
       "plugin":"Plugin Sample",
       "urls": [
         "http://localhost:4201",
-        "https://dont-code.net/apps/latest/sample-plugin",
-        "https://dont-code.net/apps/next/sample-plugin"
+        "../sample-plugin"
       ]
     }
   ]

@@ -83,8 +83,7 @@ export class WebTestComponent implements OnInit, OnDestroy {
 
   listofDocUrls():string[] {
     return [
-      'https://test.dont-code.net/demo/documents',
-      'https://collinfr.net/dont-code/documents',
+      '../../api/documents',
       'http://localhost:8084/documents'];
   }
 

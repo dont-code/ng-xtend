@@ -5,7 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build workflow",
-    "build-deploy": "APP=workflow-plugin && MAIN_LIB=workflow && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"https://test.dont-code.net/apps/$STAGE/$APP/\"",
+    "build-deploy": "APP=workflow-plugin && MAIN_LIB=workflow && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
     "watch": "ng build --watch --configuration development",
     "test": "ng test workflow && ng test workflow-plugin"
   },

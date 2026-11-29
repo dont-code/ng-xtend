@@ -39,8 +39,8 @@ export class XtApiStoreProvider<T extends ManagedData = ManagedData> extends Abs
     if (this.http==null) {
       throw new Error ("You must provide an HttpClient, either through constructor or injection.");
     }
-    this.apiUrl = 'https://test.dont-code.net/data';
-    this.docUrl = 'https://test.dont-code.net/documents';
+    this.apiUrl = '../../api/data';
+    this.docUrl = '../../api/documents';
 
     /*this.updateConfig (this.configService.getConfig());
     this.subscriptions.add (this.configService.getUpdates ().pipe (map ((updatedConfig) => {

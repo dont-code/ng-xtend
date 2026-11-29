@@ -50,24 +50,6 @@
         "remote-entry": "../editor-plugin/remoteEntry.json"
       },
       "config": {}
-    },
-    {
-      "id": "Default",
-      "display-name": "Default plugin",
-      "version": "1.0.0",
-      "info": {
-        "remote-entry": "../default-plugin/remoteEntry.json"
-      },
-      "config": {}
-    },
-    {
-      "id": "Workflow",
-      "display-name": "Workflow plugin",
-      "version": "1.0.0",
-      "info": {
-        "remote-entry": "../workflow-plugin/remoteEntry.json"
-      },
-      "config": {}
     }
   ]
 }

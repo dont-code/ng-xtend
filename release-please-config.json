@@ -27,7 +27,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "plugins/xt-idb-store": {
             "release-type": "node",
@@ -37,7 +38,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "libs/xt-components": {
             "release-type": "node",
@@ -47,7 +49,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "libs/dc-workflow": {
             "release-type": "node",
@@ -57,7 +60,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "libs/xt-plugin-sample": {
             "release-type": "node",
@@ -67,7 +71,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "libs/xt-workflow-sample": {
             "release-type": "node",
@@ -77,7 +82,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "plugins/xt-default": {
             "release-type": "node",
@@ -87,7 +93,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "plugins/xt-intl": {
             "release-type": "node",
@@ -97,7 +104,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "plugins/xt-finance": {
             "release-type": "node",
@@ -107,7 +115,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "plugins/xt-web": {
             "release-type": "node",
@@ -117,7 +126,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "plugins/xt-agenda": {
             "release-type": "node",
@@ -127,7 +137,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "plugins/xt-editor": {
             "release-type": "node",
@@ -137,7 +148,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "plugins/xt-workflow": {
             "release-type": "node",
@@ -147,7 +159,8 @@
             ],
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         }
     },
     "plugins": [

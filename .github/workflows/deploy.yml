@@ -80,6 +80,39 @@ jobs:
             name="$(basename "$dir")"
             sed -i -E "s#<base href=\"[^\"]*\"[^>]*>#<base href=\"/${{env.url_path}}/apps/${name}/\">#" "$dir/index.html"
           done
+      - name: Probe SFTP target (temporary)
+        if: inputs.deploy == true
+        env:
+          SSH_USER: ${{ secrets.DONTCODE_WEBSITE_USER }}
+          SSH_PASS: ${{ secrets.DONTCODE_WEBSITE_PASSWORD }}
+          SSH_HOST: ${{ secrets.DONTCODE_WEBSITE_HOST }}
+          SSH_PORT: ${{ secrets.DONTCODE_WEBSITE_SSH_PORT }}
+        run: |
+          set +e
+          sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+          echo "probe" > probe.txt
+          cat > batch.txt <<'EOF'
+          pwd
+          -ls -la /
+          -ls -la /yunohost.app
+          -ls -la /yunohost.app/dont-code__4
+          -ls -la /yunohost.app/dont-code__4/web
+          -ls -la /yunohost.app/dont-code__4/web/apps
+          -ls -la /home
+          -ls -la /home/yunohost.app
+          -ls -la /home/yunohost.app/dont-code__4/web/apps
+          -put probe.txt /yunohost.app/dont-code__4/web/apps/.sftp-probe
+          -ls -la /yunohost.app/dont-code__4/web/apps/.sftp-probe
+          -rm /yunohost.app/dont-code__4/web/apps/.sftp-probe
+          -put probe.txt /home/yunohost.app/dont-code__4/web/apps/.sftp-probe
+          -ls -la /home/yunohost.app/dont-code__4/web/apps/.sftp-probe
+          -rm /home/yunohost.app/dont-code__4/web/apps/.sftp-probe
+          EOF
+          sshpass -p "$SSH_PASS" sftp -b batch.txt \
+            -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            -P "$SSH_PORT" "$SSH_USER@$SSH_HOST" || true
+          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" 'id; pwd; ls -ld /home/yunohost.app/dont-code__4/web/apps' || true
       - name: Deploy to collinfr.net/${{env.url_path}} apps with ${{env.stage}}
         if: inputs.deploy == true
         uses: wlixcc/SFTP-Deploy-Action@v1.2.6

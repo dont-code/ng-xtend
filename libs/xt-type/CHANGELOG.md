@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/dont-code/ng-xtend/compare/xt-type-v0.13.0...xt-type-v0.13.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* relative deployment paths and full bundle support ([adc5d59](https://github.com/dont-code/ng-xtend/commit/adc5d59052e0f0f75c216262e26dda3af6106b52))
+
 ## [0.13.0](https://github.com/dont-code/ng-xtend/compare/xt-type-v0.12.1...xt-type-v0.13.0) (2026-11-14)
 
 

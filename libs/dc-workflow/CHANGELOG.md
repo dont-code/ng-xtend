@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/dont-code/ng-xtend/compare/dc-workflow-v1.5.1-next...dc-workflow-v1.5.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* relative deployment paths and full bundle support ([adc5d59](https://github.com/dont-code/ng-xtend/commit/adc5d59052e0f0f75c216262e26dda3af6106b52))
+
 ## [1.5.1-next](https://github.com/dont-code/ng-xtend/compare/dc-workflow-v1.5.0...dc-workflow-v1.5.1-next) (2026-11-20)
 
 

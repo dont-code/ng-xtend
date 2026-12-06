@@ -6,6 +6,71 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- dont-code:relative-config-urls -->
+  <script>
+    /*
+     * Repository config files use URLs relative to the app's <base href> so the
+     * same build works at the domain root and under a YunoHost sub-path.
+     * The host passes these values to new URL(), which requires absolute URLs,
+     * so normalise the config before the host reads it.
+     */
+    (() => {
+      if (window.__dontCodeRelativeConfigUrls) return;
+      window.__dontCodeRelativeConfigUrls = true;
+
+      const fetchConfig = window.fetch;
+      if (typeof fetchConfig !== 'function') return;
+
+      const isAbsolute = (value) =>
+        typeof value === 'string' &&
+        (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(value) || value.startsWith('//'));
+      const resolve = (value) =>
+        !isAbsolute(value) && value ? new URL(value, document.baseURI).toString() : value;
+      const configUrl = (url) => /(?:^|\/)assets\/config\/[^/?#]+\.json(?:[?#]|$)/.test(url);
+
+      window.fetch = async (input, init) => {
+        const response = await fetchConfig.call(window, input, init);
+        const url = typeof input === 'string' ? input : input?.url;
+        if (!response.ok || typeof url !== 'string' || !configUrl(url)) return response;
+
+        let config;
+        try {
+          config = await response.clone().json();
+        } catch {
+          return response;
+        }
+        if (config == null || typeof config !== 'object') return response;
+
+        let changed = false;
+        const fields = [
+          'projectApiUrl', 'storeApiUrl', 'documentApiUrl',
+          'generateApiUrl', 'applicationHostUrl', 'webSocketUrl'
+        ];
+        for (const field of fields) {
+          const value = config[field];
+          if (typeof value === 'string' && !isAbsolute(value)) {
+            config[field] = resolve(value);
+            changed = true;
+          }
+        }
+        for (const plugin of config.plugins ?? []) {
+          const info = plugin?.info;
+          const value = info?.['remote-entry'];
+          if (typeof value === 'string' && !isAbsolute(value)) {
+            info['remote-entry'] = resolve(value);
+            changed = true;
+          }
+        }
+        if (!changed) return response;
+
+        return new Response(JSON.stringify(config), {
+          status: response.status,
+          statusText: response.statusText,
+          headers: { 'Content-Type': response.headers.get('content-type') || 'application/json' }
+        });
+      };
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

@@ -9,7 +9,8 @@
             "changelog-path": "CHANGELOG.md",
             "prerelease": true,
             "prerelease-type": "next",
-            "versioning": "prerelease"
+            "versioning": "prerelease",
+            "release-as": "1.5.1"
         },
         "libs/xt-type": {
             "release-type": "node",

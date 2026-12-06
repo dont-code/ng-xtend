@@ -81,7 +81,6 @@ jobs:
             sed -i -E "s#<base href=\"[^\"]*\"[^>]*>#<base href=\"/${{env.url_path}}/apps/${name}/\">#" "$dir/index.html"
           done
       - name: Probe SFTP target (temporary)
-        if: inputs.deploy == true
         env:
           SSH_USER: ${{ secrets.DONTCODE_WEBSITE_USER }}
           SSH_PASS: ${{ secrets.DONTCODE_WEBSITE_PASSWORD }}
@@ -107,11 +106,14 @@ jobs:
           -put probe.txt /home/yunohost.app/dont-code__4/web/apps/.sftp-probe
           -ls -la /home/yunohost.app/dont-code__4/web/apps/.sftp-probe
           -rm /home/yunohost.app/dont-code__4/web/apps/.sftp-probe
+          -ls -la /var/www
+          -ls -la /var/www/dont-code__4
+          -ls -la /
           EOF
-          sshpass -p "$SSH_PASS" sftp -b batch.txt \
+          SSHPASS="$SSH_PASS" sshpass -e sftp -oBatchMode=no -b batch.txt \
             -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
             -P "$SSH_PORT" "$SSH_USER@$SSH_HOST" || true
-          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+          SSHPASS="$SSH_PASS" sshpass -e ssh -oBatchMode=no -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
             -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" 'id; pwd; ls -ld /home/yunohost.app/dont-code__4/web/apps' || true
       - name: Deploy to collinfr.net/${{env.url_path}} apps with ${{env.stage}}
         if: inputs.deploy == true

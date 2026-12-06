@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AppComponent } from './app.component';
+import { AppComponent, dashboardUrlFromBaseHref } from './app.component';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
@@ -28,5 +28,16 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('#mainTitle')?.textContent).toContain('Test');
+  });
+
+  it('should resolve the dashboard url from the app base href', () => {
+    expect(dashboardUrlFromBaseHref('https://test.dont-code.net/demo/apps/host/'))
+      .toBe('https://test.dont-code.net/demo/');
+    expect(dashboardUrlFromBaseHref('https://example.com/subpath/apps/host/'))
+      .toBe('https://example.com/subpath/');
+    expect(dashboardUrlFromBaseHref('https://example.com/subpath/apps/host/'))
+      .toBe('https://example.com/subpath/');
+    expect(dashboardUrlFromBaseHref('http://localhost:4200/'))
+      .toBe('http://localhost:4200/');
   });
 });

@@ -2,7 +2,7 @@
   "name": "Electric cars",
   "template": false,
   "description": "Comparing Electric cars to buy",
-  "imgUrl": "https://dont-code.net/assets/images/apps/voiture-electrique.jpg",
+  "imgUrl": "assets/images/apps/voiture-electrique.jpg",
   "content": {
     "creation": {
       "type": "Application",

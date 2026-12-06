@@ -2,7 +2,7 @@
   "name": "Dons",
   "template": false,
   "description": "Liste les dons faits ou a faire dans l'année",
-  "imgUrl": "https://dont-code.net/assets/images/apps/Dons.webp",
+  "imgUrl": "assets/images/apps/Dons.webp",
   "content": {
     "creation": {
       "type": "Application",

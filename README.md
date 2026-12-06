@@ -2,8 +2,8 @@
 
 > **Empower your Angular applications with a flexible, scalable plugin ecosystem!** 🚀
 
-[![Try Live Demo](https://img.shields.io/badge/Try%20it-Live%20Demo-brightgreen)](https://dont-code.net/apps/latest/host/?project=Coffee%20Beans%20Evaluation)
-[![Try App Generator](https://img.shields.io/badge/Generate-your%20App-brightgreen)](https://dont-code.net/dashboard/repo/default?action=generate)
+[![Try Live Demo](https://img.shields.io/badge/Try%20it-Live%20Demo-brightgreen)](https://test.dont-code.net/demo/apps/host/?project=Coffee%20Beans%20Evaluation)
+[![Try App Generator](https://img.shields.io/badge/Generate-your%20App-brightgreen)](https://test.dont-code.net/demo/generate)
 [![GitHub license](https://img.shields.io/github/license/dont-code/ng-xtend)](LICENSE)
 
 ## 💡 Why ng-xtend?
@@ -28,28 +28,28 @@ ng-xtend is an Angular library that enables you to:
 ### ☕ Coffee Bean Evaluation
 A real-world example of an app handling complex data (lists, views, and editions) entirely through dynamic plugins.
 
-[![Coffee Bean Evaluation](docs/screenshots/revamped-dont-code-list.png)](https://dont-code.net/apps/latest/host/?project=Coffee%20Beans%20Evaluation)
+[![Coffee Bean Evaluation](docs/screenshots/revamped-dont-code-list.png)](https://test.dont-code.net/demo/apps/host/?project=Coffee%20Beans%20Evaluation)
 
 ### Other Demos
 
 Demo applications can be seen here:
 
-[![Dont-code Demo Apps](docs/screenshots/dont-code-demo-apps.png)](https://dont-code.net/dashboard/repo/default/)
+[![Dont-code Demo Apps](docs/screenshots/dont-code-demo-apps.png)](https://test.dont-code.net/demo)
 
 ---
 
 ## News
-- ***2026-11-05:*** Revamped the Plugin tester, it's now easier to test your plugins. [Check here!](https://dont-code.net/apps/latest/plugin-tester)
+- ***2026-11-05:*** Revamped the Plugin tester, it's now easier to test your plugins. [Check here!](https://test.dont-code.net/demo/apps/plugin-tester)
 - ***2026-10-15:*** Added a plugin for rich text editing based on [ProseMirror](https://prosemirror.net/).
 - ***2026-07-26:*** Release 1.0 is finally here ! Many bug fixing
 - ***2026-07-19:*** Release 0.8 adds support for auto-display in swipe-able carousel mode, and a new type of powerful plugins: [Workflows !](https://github.com/dont-code/ng-xtend/tree/main/plugins/xt-workflow)
 - ***2026-06-14:*** We now have an [API Doc](https://ng-xtend.dev/api/index.html) and step by step [Guidelines](https://ng-xtend.dev/guides/index.html). Thanks to [Opencode Big Pickle AI engine](https://opencode.ai)!
-- ***2026-03-31:*** Try our [AI based application generator!](https://dont-code.net/dashboard/repo/default?action=generate). You can now just describe the application you want, and it will generate it based on the ng-xtend framework & plugins !
+- ***2026-03-31:*** Try our [AI based application generator!](https://test.dont-code.net/demo/generate). You can now just describe the application you want, and it will generate it based on the ng-xtend framework & plugins !
 - ***2026-01-27:*** Added repository with multiple examples of ng-xtend usage. => [ng-xtend-examples](https://github.com/dont-code/ng-xtend-examples)
 - ***2026-01-04:*** Version 0.5.5, supports for many to one references
 - ***2025-11-02:*** Added support for actions, allowing plugins to add features dynamically, and added the agenda plugin, with support for recurrent tasks
 - ***2025-09-06:*** Version 0.5, moved to Angular 20.2, added country selection plugin.
-- ***2025-08-24:*** Published of apps developed: [Dashboard](https://dont-code.net/dashboard/repo/default)
+- ***2025-08-24:*** Published of apps developed: [Dashboard](https://test.dont-code.net/demo)
 - ***2025-07-14:*** First release, with support for dynamic plugins (thanks to [Angular architects!](https://github.com/angular-architects/module-federation-plugin)) and a few plugins for Financial, Web and International applications. As well, added a default plugin to edit any data.
 
 
@@ -87,7 +87,7 @@ You can see how the different plugins work together without knowing each other. 
 ### 🛠️ Plugin Tester
 Curious about how plugins are dynamically injected? Try the dedicated tester:
 
-[![Plugin tester](docs/screenshots/plugin-tester-loading-simple.png)](https://dont-code.net/apps/latest/plugin-tester)
+[![Plugin tester](docs/screenshots/plugin-tester-loading-simple.png)](https://test.dont-code.net/demo/apps/plugin-tester)
 
 ---
 

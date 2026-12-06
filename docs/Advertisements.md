@@ -48,9 +48,9 @@ Today with release 0.6, with a simple json file like this:
 ```
 
 You instantly get this: *(click to see the real application)*
-[![Coffee Beans Evaluation](https://ng-xtend.dev/docs/screenshots/xt-host-list-view-plugins.png)](https://test.dont-code.net/apps/latest/host/?repository=default&project=Coffee%20Beans%20Evaluation)
+[![Coffee Beans Evaluation](https://ng-xtend.dev/docs/screenshots/xt-host-list-view-plugins.png)](https://test.dont-code.net/apps/host/?project=Coffee%20Beans%20Evaluation)
 
-Other examples here:[Demo Repository](https://dont-code.net/apps/repo/default)
+Other examples here:[Demo Repository](https://test.dont-code.net/demo/apps/repo/default)
 
 You can check [ng-xtend-examples repo](https://github.com/dont-code/ng-xtend-examples) to learn how to use [ng-xtend](https://github.com/dont-code/ng-xtend).
 

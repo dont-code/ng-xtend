@@ -2,17 +2,16 @@
   "$schema": "https://dont-code.net/schemas/v1/repository-schema.json",
   "name": "Next Default Repository",
   "description": "Repository provided by Dont-code using next versions of plugins to connect to demo services",
-   "webSocketUrl": "ws://test.dont-code.net/demo/preview",
-   "storeApiUrl": "https://test.dont-code.net/demo/data",
-   "projectApiUrl": "https://test.dont-code.net/demo/project",
-   "documentApiUrl": "https://test.dont-code.net/demo/documents",
+   "storeApiUrl": "https://test.dont-code.net/demo/api/data",
+   "projectApiUrl": "https://test.dont-code.net/demo/api/project",
+   "documentApiUrl": "https://test.dont-code.net/demo/api/documents",
    "plugins": [
     {
       "id": "Web",
       "display-name": "Web plugin",
       "version": "1.0.0",
       "info": {
-        "remote-entry":"https://dont-code.net/apps/next/web-plugin/remoteEntry.json"
+        "remote-entry":"https://test.dont-code.net/demo/apps/web-plugin/remoteEntry.json"
       },
       "config": {}
     },    {
@@ -20,7 +19,7 @@
       "display-name": "International plugin",
       "version": "1.0.0",
       "info": {
-        "remote-entry":"https://dont-code.net/apps/next/intl-plugin/remoteEntry.json"
+        "remote-entry":"https://test.dont-code.net/demo/apps/intl-plugin/remoteEntry.json"
       },
       "config": {}
     },    {
@@ -28,7 +27,7 @@
       "display-name": "Finance plugin",
       "version": "1.0.0",
       "info": {
-        "remote-entry":"https://test.dont-code.net/next/finance-plugin/remoteEntry.json"
+        "remote-entry":"https://test.dont-code.net/demo/apps/finance-plugin/remoteEntry.json"
       },
       "config": {}
     },    {
@@ -36,7 +35,7 @@
       "display-name": "Agenda plugin",
       "version": "1.0.0",
       "info": {
-        "remote-entry":"https://test.dont-code.net/next/agenda-plugin/remoteEntry.json"
+        "remote-entry":"https://test.dont-code.net/demo/apps/agenda-plugin/remoteEntry.json"
       },
       "config": {}
     },    {
@@ -44,7 +43,7 @@
        "display-name": "Editor plugin",
        "version": "1.0.0",
        "info": {
-         "remote-entry":"https://test.dont-code.net/next/agenda-plugin/remoteEntry.json"
+         "remote-entry":"https://test.dont-code.net/demo/apps/agenda-plugin/remoteEntry.json"
        },
        "config": {}
      }

@@ -31,11 +31,11 @@ describe('AppComponent', () => {
   });
 
   it('should resolve the dashboard url from the app base href', () => {
-    expect(dashboardUrlFromBaseHref('https://dont-code.net/apps/latest/host/'))
-      .toBe('https://dont-code.net/');
-    expect(dashboardUrlFromBaseHref('https://dont-code.net/apps/host/'))
-      .toBe('https://dont-code.net/');
-    expect(dashboardUrlFromBaseHref('https://example.com/subpath/apps/latest/host/'))
+    expect(dashboardUrlFromBaseHref('https://test.dont-code.net/demo/apps/host/'))
+      .toBe('https://test.dont-code.net/');
+    expect(dashboardUrlFromBaseHref('https://test.dont-code.net/demo/apps/host/'))
+      .toBe('https://test.dont-code.net/');
+    expect(dashboardUrlFromBaseHref('https://example.com/subpath/apps/host/'))
       .toBe('https://example.com/subpath/');
     expect(dashboardUrlFromBaseHref('https://example.com/subpath/apps/host/'))
       .toBe('https://example.com/subpath/');

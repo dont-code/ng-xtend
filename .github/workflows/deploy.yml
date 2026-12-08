@@ -84,14 +84,15 @@ jobs:
         if: inputs.deploy == true
         uses: wlixcc/SFTP-Deploy-Action@v1.2.6
         with:
-          username: ${{secrets.DONTCODE_WEBSITE_USER}}
-          password: ${{secrets.DONTCODE_WEBSITE_PASSWORD}}
+          username: ${{env.app_id}}
+          ssh_private_key: ${{secrets.COLLINFR_DEPLOY_PRIVATE_KEY}}
+          ssh_passphrase: ${{secrets.COLLINFR_DEPLOY_PASSPHRASE}}
           local_path: './to-deploy/${{env.stage}}/*'
           # The deploy account is expected to be in YunoHost's sftp.main group,
           # which chroots SFTP sessions to /home: the data dir is therefore
           # /yunohost.app/<app_id>/... inside the session.
-          remote_path: '/yunohost.app/${{env.app_id}}/web/apps'
-          server: ${{secrets.DONTCODE_WEBSITE_HOST}}
-          port: ${{secrets.DONTCODE_WEBSITE_SSH_PORT}}
+          remote_path: '/home/yunohost.app/${{env.app_id}}/web/apps'
+          server: ${{variables.COLLINFR_HOST}}
+          port: ${{secrets.COLLINFR_DEPLOY_PORT}}
           sftp_only: 'true'
           delete_remote_files: 'false'

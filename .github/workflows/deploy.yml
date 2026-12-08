@@ -92,7 +92,7 @@ jobs:
           # which chroots SFTP sessions to /home: the data dir is therefore
           # /yunohost.app/<app_id>/... inside the session.
           remote_path: '/home/yunohost.app/${{env.app_id}}/web/apps'
-          server: ${{variables.COLLINFR_HOST}}
+          server: ${{secrets.COLLINFR_HOST}}
           port: ${{secrets.COLLINFR_DEPLOY_PORT}}
           sftp_only: 'true'
           delete_remote_files: 'false'

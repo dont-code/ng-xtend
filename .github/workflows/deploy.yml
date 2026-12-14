@@ -84,10 +84,11 @@ jobs:
         if: inputs.deploy == true
         uses: appleboy/scp-action@master
         with:
-          host: ${{secrets.COLLINFR_DEPLOY_HOST}}
+          host: ${{vars.COLLINFR_DEPLOY_HOST}}
+          port: ${{secrets.COLLINFR_DEPLOY_PORT}}
           username: ${{env.app_id}}
           key: ${{ secrets.COLLINFR_DEPLOY_PRIVATE_KEY }}
           passphrase: ${{ secrets.COLLINFR_DEPLOY_PASSPHRASE }}
           source: './to-deploy/${{env.stage}}/*'
           target: '/home/yunohost.app/${{env.app_id}}/web/apps'
-          strip_components: 1
+          strip_components: 2

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.2](https://github.com/dont-code/ng-xtend/compare/ng-xtend-v1.5.1...ng-xtend-v1.5.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* deploy path ([9238c7a](https://github.com/dont-code/ng-xtend/commit/9238c7af4befcdb126a5c4ef9c7633c6c612fca4))
+* deploy to collinfr ([3072168](https://github.com/dont-code/ng-xtend/commit/307216823b38a53109e2928e212fe4a86d9d3b48))
+* deploy to collinfr ([d0502cc](https://github.com/dont-code/ng-xtend/commit/d0502cc8581f0d6bf09064ccddd78b1cbc5606cf))
+* new tool for deploy ([12aecf3](https://github.com/dont-code/ng-xtend/commit/12aecf39c85cdad2f2dc892a7edf55a8ef502a77))
+
 ## [1.5.1](https://github.com/dont-code/ng-xtend/compare/ng-xtend-v0.9.1-next...ng-xtend-v1.5.1) (2026-12-06)
 
 

@@ -21,6 +21,11 @@ jobs:
       branch: ${{ inputs.branch }}
       stage: ${{ inputs.next == true && 'next' || 'latest' }}
       build: ${{ inputs.next == true && 'next' || 'production' }}
+      # URL sub-path of the YunoHost install the apps are served from.
+      url_path: ${{ inputs.next == true && 'dont-code-next' || 'dont-code' }}
+      # YunoHost app ids behind the sub-paths above (the __N suffixes come from
+      # repeated installs; check with `yunohost app list` if they ever change).
+      app_id: ${{ inputs.next == true && 'dont-code__4' || 'dont-code__2' }}
       ELECTRON_EXTRA_LAUNCH_ARGS: '--disable-gpu'
 
     runs-on: ubuntu-latest
@@ -55,8 +60,8 @@ jobs:
           mv ./to-deploy/${{env.stage}}/browser ./to-deploy/${{env.stage}}/plugin-tester 
           mv ./dist/${{env.stage}}/host/browser ./to-deploy/${{env.stage}}
           mv ./to-deploy/${{env.stage}}/browser ./to-deploy/${{env.stage}}/host 
-          mv ./dist/${{env.stage}}/sample-plugin/browser ./to-deploy/${{env.stage}}
-          mv ./to-deploy/${{env.stage}}/browser ./to-deploy/${{env.stage}}/sample-plugin 
+          # sample-plugin's build-deploy already moves its browser output up one level
+          mv ./dist/${{env.stage}}/sample-plugin ./to-deploy/${{env.stage}}/sample-plugin
           mv ./dist/${{env.stage}}/default-plugin/browser ./to-deploy/${{env.stage}}
           mv ./to-deploy/${{env.stage}}/browser ./to-deploy/${{env.stage}}/default-plugin 
           mv ./dist/${{env.stage}}/intl-plugin/browser ./to-deploy/${{env.stage}}
@@ -69,15 +74,21 @@ jobs:
           mv ./to-deploy/${{env.stage}}/browser ./to-deploy/${{env.stage}}/agenda-plugin
           mv ./dist/${{env.stage}}/editor-plugin/browser ./to-deploy/${{env.stage}}
           mv ./to-deploy/${{env.stage}}/browser ./to-deploy/${{env.stage}}/editor-plugin
-      - name: Deploy to dont-code.net apps with ${{env.stage}}
+      - name: Fix Angular base href for /${{env.url_path}} sub-path
+        run: |
+          for dir in ./to-deploy/${{env.stage}}/*/; do
+            name="$(basename "$dir")"
+            sed -i -E "s#<base href=\"[^\"]*\"[^>]*>#<base href=\"/${{env.url_path}}/apps/${name}/\">#" "$dir/index.html"
+          done
+      - name: Deploy to collinfr.net/${{env.url_path}} apps with ${{env.stage}}
         if: inputs.deploy == true
-        uses: wlixcc/SFTP-Deploy-Action@v1.2.6
+        uses: appleboy/scp-action@master
         with:
-          username: ${{secrets.DONTCODE_WEBSITE_USER}}
-          password: ${{secrets.DONTCODE_WEBSITE_PASSWORD}}
-          local_path: './to-deploy/${{env.stage}}/*'
-          remote_path: '/www/apps/${{env.stage}}'
-          server: ${{secrets.DONTCODE_WEBSITE_HOST}}
-          port: ${{secrets.DONTCODE_WEBSITE_SSH_PORT}}
-          sftp_only: 'true'
-          delete_remote_files: 'false'
+          host: ${{vars.COLLINFR_DEPLOY_HOST}}
+          port: ${{secrets.COLLINFR_DEPLOY_PORT}}
+          username: ${{env.app_id}}
+          key: ${{ secrets.COLLINFR_DEPLOY_PRIVATE_KEY }}
+          passphrase: ${{ secrets.COLLINFR_DEPLOY_PASSPHRASE }}
+          source: './to-deploy/${{env.stage}}/*'
+          target: '/home/yunohost.app/${{env.app_id}}/web/apps'
+          strip_components: 2

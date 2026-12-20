@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, resource, ResourceRef, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { XtResolverService } from 'xt-components';
 
 import { registerDefaultPlugin } from 'xt-plugin-default';
@@ -18,6 +19,7 @@ export class AppConfigService {
   }
 
   protected resolverService = inject (XtResolverService);
+  protected document = inject(DOCUMENT);
 
   loadingStatus = computed<{status:string, item:string, allLoaded:boolean, message?:string}> (() => {
 
@@ -67,20 +69,42 @@ export class AppConfigService {
     params: () => {
       return this.configResources.configName();
     },
-    loader: (configName) => {
-      if (configName.params!=null) {
-        const configUrl = 'assets/config/'+configName.params+'.json'
-        return fetch (configUrl).then(response => {
-          return response.json();
-        }).then ((config) => {
-          console.debug("Config read", config);
-          return config as DcRepositoryModel;
-        });
-      } else {
-        return Promise.resolve(undefined);
-      }
+    loader: async (configName) => {
+      if (configName.params==null) return undefined;
+      const fromApi = await this.loadConfigFromApi(configName.params);
+      if (fromApi!=null) return fromApi;
+      const configUrl = 'assets/config/'+configName.params+'.json'
+      return fetch (configUrl).then(response => {
+        return response.json();
+      }).then ((config) => {
+        console.debug("Config read from file", config);
+        return config as DcRepositoryModel;
+      });
     }
   });
+
+  protected async loadConfigFromApi(configName: string): Promise<DcRepositoryModel | undefined> {
+    const repositoryUrl = this.repositoryApiUrl(configName);
+    try {
+      const response = await fetch(repositoryUrl, {headers: {Accept: 'application/json'}});
+      if (response.ok) {
+        const config = await response.json() as DcRepositoryModel;
+        console.debug("Config read from repository API", config);
+        return config;
+      }
+      if (response.status !== 404) {
+        console.debug("Repository API returned", response.status, "for", configName, "- using local config file");
+      }
+    } catch (error) {
+      console.debug("Repository API unavailable, using local config file", error);
+    }
+    return undefined;
+  }
+
+  protected repositoryApiUrl(configName: string): string {
+    const base = this.document.baseURI || this.document.defaultView?.location?.href || '';
+    return new URL('../../api/project/repository/'+encodeURIComponent(configName), base).toString();
+  }
 
   // Then the plugins
   plugins = resource({

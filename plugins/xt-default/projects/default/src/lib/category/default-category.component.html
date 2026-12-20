@@ -1,0 +1,16 @@
+@if (isInForm()) {
+  <ng-container [formGroup]="formGroup()">
+    <p-autocomplete
+      [name]="componentNameInForm()"
+      [formControlName]="formControlName()"
+      [suggestions]="filteredOptions()"
+      (completeMethod)="filterOptions($event)"
+      [dropdown]="true"
+      [forceSelection]="false"
+      [fluid]="true"
+      appendTo="body">
+    </p-autocomplete>
+  </ng-container>
+} @else {
+  {{ displayValue() }}
+}

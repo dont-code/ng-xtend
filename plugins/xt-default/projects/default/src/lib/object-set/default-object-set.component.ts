@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, model, output, Signal } from '@angular/core';
 import { XtContext, XtRenderSubComponent } from 'xt-components';
 import { TableModule } from '@openng/optimus-ui/table';
+import { SortEvent } from '@openng/optimus-ui/api';
 import { isTypeReference, XtTypeHandler, XtTypeHierarchy, XtTypeReference } from 'xt-type';
 import { ObjectSetBase } from './object-set-base';
 
@@ -48,6 +49,56 @@ export class DefaultObjectSetComponent<T> extends ObjectSetBase<T> {
     }
     return sortable;
   });
+
+  /**
+   * Handles table sorting. Uses the type handler's compareTo when available,
+   * so complex types (e.g. money-amount) can be sorted by their semantic value.
+   */
+  onSort(event: SortEvent): void {
+    const field = event.field as string | undefined;
+    const order = event.order ?? 1;
+    const data = event.data as T[] | undefined;
+    if (!field || !data) return;
+
+    const handler = this.subFieldTypeHandler(field);
+
+    data.sort((row1: any, row2: any) => {
+      const value1 = row1?.[field];
+      const value2 = row2?.[field];
+
+      let result = 0;
+      if (handler?.isSortable()) {
+        result = handler.compareTo(value1, value2);
+      } else {
+        result = this.compareValues(value1, value2);
+      }
+
+      return order * result;
+    });
+  }
+
+  /**
+   * Default comparison for values without a sortable handler.
+   * Handles nulls, dates, numbers and strings.
+   */
+  private compareValues(value1: any, value2: any): number {
+    if (value1 == null) return value2 == null ? 0 : -1;
+    if (value2 == null) return 1;
+
+    if (value1 instanceof Date || value2 instanceof Date) {
+      const t1 = value1 instanceof Date ? value1.getTime() : Date.parse(String(value1));
+      const t2 = value2 instanceof Date ? value2.getTime() : Date.parse(String(value2));
+      return (isNaN(t1) ? 0 : t1) - (isNaN(t2) ? 0 : t2);
+    }
+
+    if (typeof value1 === 'number' && typeof value2 === 'number') {
+      return value1 - value2;
+    }
+    if (typeof value1 === 'boolean' && typeof value2 === 'boolean') {
+      return (value1 ? 1 : 0) - (value2 ? 1 : 0);
+    }
+    return String(value1).localeCompare(String(value2));
+  }
 
   /**
    * Resolves the type name of a sub-field, either from the registered type definition or by

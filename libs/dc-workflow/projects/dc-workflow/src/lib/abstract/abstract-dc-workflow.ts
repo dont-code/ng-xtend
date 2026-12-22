@@ -8,7 +8,7 @@ import {
   XtStoreEntityFeatureOptions,
   XtStoreManagerService
 } from 'xt-store';
-import { ManagedData } from 'xt-type';
+import { ManagedData, XtTypeHandler } from 'xt-type';
 import { AbstractDcWorkflowBase } from './abstract-dc-workflow-base';
 
 /**
@@ -66,7 +66,7 @@ export class AbstractDcWorkflow<T extends ManagedData=ManagedData> extends Abstr
 
   /**
    * Computed signal returning displayable elements filtered by the search string.
-   * Matching is case-insensitive and only items containing the string are returned.
+   * Matching is case-insensitive across all columns of the entity type.
    * @protected
    */
   protected searchedElements = computed(() => {
@@ -75,20 +75,57 @@ export class AbstractDcWorkflow<T extends ManagedData=ManagedData> extends Abstr
     if (query === '') {
       return elements;
     }
-    return elements.filter((element) => this.matchesSearch(element, query));
+    const entityName = this.config().entity;
+    const subNames = this.resolver.listSubNamesOfType(entityName, elements);
+    return elements.filter((element) => this.matchesSearch(element, query, entityName, subNames));
   });
 
   /**
-   * Checks whether any value of the item contains the search query (case-insensitive).
-   * Recursively inspects nested objects and dates.
+   * Checks whether any column of the item contains the search query (case-insensitive).
+   * For columns with a custom type handler, the value is first converted to its display
+   * string using handler.stringToDisplay(); other values are inspected recursively.
    * @protected
    */
-  private matchesSearch(value: unknown, query: string): boolean {
+  private matchesSearch(element: T, query: string, entityName: string, subNames: string[]): boolean {
+    if (element == null) return false;
+    const typeResolver = this.resolver.typeResolver;
+
+    return subNames.some((subName) => {
+      const value = (element as any)[subName];
+      if (value == null) return false;
+
+      let handler: XtTypeHandler<any> | undefined;
+      try {
+        handler = typeResolver.findTypeHandler(entityName, false, subName)?.handler;
+      } catch {
+        handler = undefined;
+      }
+      if (handler != null) {
+        let display: string | null | undefined;
+        try {
+          display = handler.stringToDisplay(value);
+        } catch {
+          display = undefined;
+        }
+        if (display != null) {
+          return display.toLowerCase().includes(query);
+        }
+      }
+      return this.matchesSearchValue(value, query);
+    });
+  }
+
+  /**
+   * Checks whether a raw value contains the search query (case-insensitive).
+   * Recursively inspects nested objects, arrays and dates.
+   * @protected
+   */
+  private matchesSearchValue(value: unknown, query: string): boolean {
     if (value == null) return false;
     if (value instanceof Date) return value.toLocaleDateString().toLowerCase().includes(query);
-    if (Array.isArray(value)) return value.some((v) => this.matchesSearch(v, query));
+    if (Array.isArray(value)) return value.some((v) => this.matchesSearchValue(v, query));
     if (typeof value === 'object') {
-      return Object.values(value).some((v) => this.matchesSearch(v, query));
+      return Object.values(value).some((v) => this.matchesSearchValue(v, query));
     }
     return String(value).toLowerCase().includes(query);
   }

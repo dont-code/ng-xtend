@@ -51,4 +51,63 @@ describe('AppConfigService', () => {
 
     expect(await (service as any).loadConfigFromApi('default')).toBeUndefined();
   });
+
+  it('resolves relative URLs in repository configs against the base href', () => {
+    const config = {
+      name: 'Relative Repository',
+      projectApiUrl: '../../api/project',
+      storeApiUrl: '../../api/data',
+      documentApiUrl: '../../api/documents',
+      plugins: [{
+        id: 'Web',
+        'display-name': 'Web plugin',
+        info: {'remote-entry': '../web-plugin/remoteEntry.json'},
+        config: {}
+      }]
+    };
+
+    const resolved = (service as any).resolveRepositoryUrls(config);
+
+    expect(resolved.projectApiUrl).toBe(new URL('../../api/project', document.baseURI).toString());
+    expect(resolved.storeApiUrl).toBe(new URL('../../api/data', document.baseURI).toString());
+    expect(resolved.documentApiUrl).toBe(new URL('../../api/documents', document.baseURI).toString());
+    expect(resolved.plugins[0].info['remote-entry'])
+      .toBe(new URL('../web-plugin/remoteEntry.json', document.baseURI).toString());
+  });
+
+  it('keeps absolute URLs in repository configs unchanged', () => {
+    const config = {
+      name: 'Absolute Repository',
+      projectApiUrl: 'https://collinfr.net/dont-code-next/api/project',
+      plugins: [{
+        id: 'Web',
+        'display-name': 'Web plugin',
+        info: {'remote-entry': 'https://collinfr.net/dont-code-next/apps/web-plugin/remoteEntry.json'},
+        config: {}
+      }]
+    };
+
+    const resolved = (service as any).resolveRepositoryUrls(config);
+
+    expect(resolved.projectApiUrl).toBe(config.projectApiUrl);
+    expect(resolved.plugins[0].info['remote-entry']).toBe(config.plugins[0].info['remote-entry']);
+  });
+
+  it('normalizes relative URLs when loading the config from the API', async () => {
+    const repository = {
+      name: 'API Relative',
+      projectApiUrl: '../../api/project',
+      plugins: []
+    };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => repository
+    } as unknown as Response);
+
+    const resolved = await (service as any).loadConfig('default');
+
+    expect(resolved.projectApiUrl)
+      .toBe(new URL('../../api/project', document.baseURI).toString());
+  });
 });

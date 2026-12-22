@@ -69,19 +69,23 @@ export class AppConfigService {
     params: () => {
       return this.configResources.configName();
     },
-    loader: async (configName) => {
-      if (configName.params==null) return undefined;
-      const fromApi = await this.loadConfigFromApi(configName.params);
-      if (fromApi!=null) return fromApi;
-      const configUrl = 'assets/config/'+configName.params+'.json'
-      return fetch (configUrl).then(response => {
-        return response.json();
-      }).then ((config) => {
-        console.debug("Config read from file", config);
-        return config as DcRepositoryModel;
-      });
-    }
+    loader: (configName) => this.loadConfig(configName.params)
   });
+
+  protected async loadConfig(configName: string | undefined): Promise<DcRepositoryModel | undefined> {
+    if (configName==null) return undefined;
+    const fromApi = await this.loadConfigFromApi(configName);
+    const config = fromApi ?? await this.loadConfigFromFile(configName);
+    return config==null ? undefined : this.resolveRepositoryUrls(config);
+  }
+
+  protected async loadConfigFromFile(configName: string): Promise<DcRepositoryModel | undefined> {
+    const configUrl = 'assets/config/'+configName+'.json';
+    const response = await fetch(configUrl);
+    const config = await response.json() as DcRepositoryModel;
+    console.debug("Config read from file", config);
+    return config;
+  }
 
   protected async loadConfigFromApi(configName: string): Promise<DcRepositoryModel | undefined> {
     const repositoryUrl = this.repositoryApiUrl(configName);
@@ -99,6 +103,40 @@ export class AppConfigService {
       console.debug("Repository API unavailable, using local config file", error);
     }
     return undefined;
+  }
+
+  protected resolveUrl(url: string | undefined): string | undefined {
+    if (url==null || url==='') return url;
+    if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(url)) return url;
+    const base = this.document.baseURI || this.document.defaultView?.location?.href;
+    if (!base) return url;
+    try {
+      return new URL(url, base).toString();
+    } catch {
+      return url;
+    }
+  }
+
+  protected resolveRepositoryUrls(config: DcRepositoryModel): DcRepositoryModel {
+    const resolved: DcRepositoryModel & Record<string, any> = {...config};
+    for (const field of [
+      'projectApiUrl', 'storeApiUrl', 'documentApiUrl',
+      'generateApiUrl', 'applicationHostUrl', 'webSocketUrl'
+    ]) {
+      if (typeof resolved[field] === 'string') {
+        resolved[field] = this.resolveUrl(resolved[field]);
+      }
+    }
+    if (config.plugins!=null) {
+      resolved.plugins = config.plugins.map(plugin => ({
+        ...plugin,
+        info: {
+          ...plugin.info,
+          'remote-entry': this.resolveUrl(plugin.info?.['remote-entry']) ?? ''
+        }
+      }));
+    }
+    return resolved;
   }
 
   protected repositoryApiUrl(configName: string): string {

@@ -1,0 +1,25 @@
+<span class="text-2xl">Testing Category Type</span>
+
+<p class="mt-2 mb-4">
+  The <code>category</code> type is a string-derived type displayed as a combo-box. It lists existing values
+  from the same field across the list, and also accepts a new value.
+</p>
+
+<div class="mt-6">
+  <p-panel header="Products (list view)">
+    <p class="m-3">Select a row to edit it. The category combo-box proposes values already used in the list and lets you type a new one.</p>
+    <xt-render displayMode="LIST_VIEW" [valueType]="listValueType()" [value]="listValue()" [models]="{valueSelected: selectedModel}"></xt-render>
+  </p-panel>
+</div>
+
+<div class="mt-6">
+  <p-panel header="Selected product (edit)">
+    @if (selectedModel() != null) {
+      <form class="m-3" [formGroup]="hostForm()">
+        <xt-render displayMode="FULL_EDITABLE" subName="selected" valueType="categoryProduct" [formGroup]="hostForm()"></xt-render>
+      </form>
+    } @else {
+      <p class="m-3 text-color-secondary">Select a product in the list above to edit it.</p>
+    }
+  </p-panel>
+</div>

@@ -3,6 +3,7 @@ import { DefaultPrimitiveComponent } from './primitive/default-primitive.compone
 import { DefaultObjectComponent } from './object/default-object.component';
 import { DefaultObjectSetComponent } from './object-set/default-object-set.component';
 import { ManyToOneRefComponent } from './reference/many-to-one-ref.component';
+import { DefaultCategoryComponent } from './category/default-category.component';
 
 export function registerDefaultPlugin (resolverService:XtResolverService):boolean {
   const pluginName = "Plugin Default";
@@ -14,6 +15,10 @@ export function registerDefaultPlugin (resolverService:XtResolverService):boolea
               componentName:'DefaultPrimitive',
               componentClass:DefaultPrimitiveComponent,
               typesHandled: [XtPluginRegistry.ANY_PRIMITIVE_TYPE, 'string', 'number', 'boolean', 'date', 'time', 'date-time'],
+            },{
+              componentName:'DefaultCategory',
+              componentClass:DefaultCategoryComponent,
+              typesHandled: ['category'],
             },{
             componentName:'DefaultObject',
             componentClass:DefaultObjectComponent,
@@ -28,7 +33,11 @@ export function registerDefaultPlugin (resolverService:XtResolverService):boolea
             componentClass:ManyToOneRefComponent,
             typesHandled: [XtPluginRegistry.ANY_SINGLE_REFERENCE]
           }
-        ]
+        ],
+      types: {
+          category: "string"
+      }
+
     });
     return true;
 }

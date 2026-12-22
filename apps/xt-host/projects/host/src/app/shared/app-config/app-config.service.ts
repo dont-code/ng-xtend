@@ -76,7 +76,12 @@ export class AppConfigService {
     if (configName==null) return undefined;
     const fromApi = await this.loadConfigFromApi(configName);
     const config = fromApi ?? await this.loadConfigFromFile(configName);
-    return config==null ? undefined : this.resolveRepositoryUrls(config);
+    if (config==null) return undefined;
+    const resolved = this.resolveRepositoryUrls(config);
+    if (fromApi!=null && !resolved.projectApiUrl) {
+      resolved.projectApiUrl = this.projectApiUrlFromRepositoryUrl(this.repositoryApiUrl(configName));
+    }
+    return resolved;
   }
 
   protected async loadConfigFromFile(configName: string): Promise<DcRepositoryModel | undefined> {
@@ -142,6 +147,15 @@ export class AppConfigService {
   protected repositoryApiUrl(configName: string): string {
     const base = this.document.baseURI || this.document.defaultView?.location?.href || '';
     return new URL('../../api/project/repository/'+encodeURIComponent(configName), base).toString();
+  }
+
+  protected projectApiUrlFromRepositoryUrl(repositoryUrl: string): string {
+    const url = new URL(repositoryUrl);
+    const repositoryIndex = url.pathname.lastIndexOf('/repository/');
+    if (repositoryIndex >= 0) {
+      url.pathname = url.pathname.substring(0, repositoryIndex);
+    }
+    return url.toString();
   }
 
   // Then the plugins

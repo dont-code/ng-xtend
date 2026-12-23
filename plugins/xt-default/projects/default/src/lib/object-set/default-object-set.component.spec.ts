@@ -8,7 +8,7 @@ import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { firstValueFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { XtTypeInfo } from 'xt-type';
+import { AbstractTypeHandler, XtTypeInfo } from 'xt-type';
 
 type TestData= {
   simpleText:string,
@@ -239,6 +239,62 @@ describe('DefaultObjectSetComponent', () => {
     headers[1].nativeElement.click();
     fixture.detectChanges();
     expect(columnTexts(fixture, 0)).toEqual(['Ubik', 'Ancillaire']);
+  });
+
+  it('should sort a money-amount column', () => {
+    resolverService.registerPlugin({
+      name: 'FinanceTestPlugin',
+      types: {
+        currency: 'string',
+        'money-amount': {
+          numericField: 'amount',
+          children: {
+            currency: 'currency',
+            amount: 'number'
+          }
+        }
+      },
+      typeHandlers: [{
+        typesHandled: ['money-amount'],
+        handlerClass: TestMoneyAmountHandler
+      }],
+      components: [{
+        componentName: 'TestMoneyAmount',
+        componentClass: TestMoneyAmountComponent,
+        typesHandled: ['money-amount']
+      }]
+    });
+    resolverService.registerTypes({
+      Versement: {
+        children: {
+          Montant: 'money-amount',
+          Qui: 'string'
+        }
+      }
+    });
+    resolverService.resolvePendingReferences();
+
+    const fixture = TestBed.createComponent(DefaultObjectSetComponent<any>);
+    const context = new XtBaseContext<any[]>('LIST_VIEW');
+    context.setDisplayValue([
+      { Montant: { amount: 30, currency: 'EUR' }, Qui: 'C' },
+      { Montant: { amount: 10, currency: 'EUR' }, Qui: 'A' },
+      { Montant: { amount: 20, currency: 'EUR' }, Qui: 'B' }
+    ], 'Versement');
+    fixture.componentRef.setInput('context', context);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    expect(component.sortableSubNames()).toEqual(new Set(['Montant', 'Qui']));
+
+    const headers = fixture.debugElement.queryAll(By.css('th'));
+    headers[0].nativeElement.click();
+    fixture.detectChanges();
+    expect(columnTexts(fixture, 1)).toEqual(['A', 'B', 'C']);
+
+    headers[0].nativeElement.click();
+    fixture.detectChanges();
+    expect(columnTexts(fixture, 1)).toEqual(['C', 'B', 'A']);
   });
 
   it('should enable element selection', () => {
@@ -550,4 +606,26 @@ const BOOK_AUTHOR_TYPES:XtTypeInfo = {
 })
 
 export class TestAuthorComponent extends XtSimpleComponent<AuthorTestType> {
+}
+
+@Component({
+  selector: 'test-money-amount',
+  standalone: true,
+  template: '{{ displayValue()?.amount }} {{ displayValue()?.currency }}'
+})
+export class TestMoneyAmountComponent extends XtSimpleComponent<any> {
+}
+
+class TestMoneyAmountHandler extends AbstractTypeHandler<any> {
+  override isSortable(): boolean {
+    return true;
+  }
+
+  override compareTo(value1: any, value2: any): number {
+    const amount1 = value1?.amount;
+    const amount2 = value2?.amount;
+    if (amount1 == null) return amount2 == null ? 0 : -1;
+    if (amount2 == null) return 1;
+    return amount1 - amount2;
+  }
 }

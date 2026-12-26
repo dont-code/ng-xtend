@@ -1,0 +1,48 @@
+{
+  "name": "xt-report",
+  "version": "0.1.0",
+  "description": "TypeScript model for describing reports (list, graph, grouping, sorting, filtering) over a data store.",
+  "keywords": [
+    "report",
+    "reporting",
+    "model",
+    "typescript",
+    "ng-xtend"
+  ],
+  "homepage": "https://github.com/dont-code/ng-xtend/tree/main/libs/xt-report",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "build-deploy": "APP=xt-report && rm -rf ./dist/out-tsc/lib && tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run"
+  },
+  "author": "Ng-Xtend <contact@ng-xtend.dev>",
+  "repository": {
+    "url": "https://github.com/dont-code/ng-xtend.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dont-code/ng-xtend/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^24.12.2",
+    "tsdown": "^0.21.7",
+    "typescript": "6.0.3",
+    "vitest": "^4.1.2"
+  }
+}

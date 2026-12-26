@@ -1,0 +1,17 @@
+.xt-about-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  color: var(--p-text-color, inherit);
+}
+
+.xt-about-details dt {
+  font-weight: 600;
+  color: var(--p-text-muted-color, #6b7280);
+}
+
+.xt-about-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

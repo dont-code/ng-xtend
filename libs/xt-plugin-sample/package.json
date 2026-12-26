@@ -3,11 +3,11 @@
   "version": "1.5.1",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build sample --configuration=development",
-    "build-deploy": "APP=sample-plugin && MAIN_LIB=sample && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP.tmp\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"  && rm -rf ../../dist/$STAGE/$APP && mv ../../dist/$STAGE/$APP.tmp/browser ../../dist/$STAGE/$APP && rm -rf ../../dist/$STAGE/$APP.tmp",
-    "watch": "ng build --watch --configuration=development",
-    "test": "ng test sample && ng test sample-plugin"
+    "start": "node ../../scripts/generate-build-info.mjs --app \"Sample Plugin Tester\" --out projects/sample-plugin/public/build-info.json && ng serve sample-plugin",
+    "build": "node ../../scripts/generate-build-info.mjs --app \"Sample Plugin Tester\" --out projects/sample-plugin/public/build-info.json && ng build sample --configuration=development",
+    "build-deploy": "node ../../scripts/generate-build-info.mjs --app \"Sample Plugin Tester\" --out projects/sample-plugin/public/build-info.json && APP=sample-plugin && MAIN_LIB=sample && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP.tmp\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"  && rm -rf ../../dist/$STAGE/$APP && mv ../../dist/$STAGE/$APP.tmp/browser ../../dist/$STAGE/$APP && rm -rf ../../dist/$STAGE/$APP.tmp",
+    "watch": "node ../../scripts/generate-build-info.mjs --app \"Sample Plugin Tester\" --out projects/sample-plugin/public/build-info.json && ng build --watch --configuration=development",
+    "test": "node ../../scripts/generate-build-info.mjs --app \"Sample Plugin Tester\" --out projects/sample-plugin/public/build-info.json && ng test sample && ng test sample-plugin"
   },
   "repository": {
     "url": "https://github.com/dont-code/ng-xtend.git"

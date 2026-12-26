@@ -3,11 +3,11 @@
   "version": "1.5.1",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build workflow",
-    "build-deploy": "APP=workflow-plugin && MAIN_LIB=workflow && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test workflow && ng test workflow-plugin"
+    "start": "node ../../scripts/generate-build-info.mjs --app \"Workflow Plugin Tester\" --out projects/workflow-plugin/public/build-info.json && ng serve workflow-plugin",
+    "build": "node ../../scripts/generate-build-info.mjs --app \"Workflow Plugin Tester\" --out projects/workflow-plugin/public/build-info.json && ng build workflow",
+    "build-deploy": "node ../../scripts/generate-build-info.mjs --app \"Workflow Plugin Tester\" --out projects/workflow-plugin/public/build-info.json && APP=workflow-plugin && MAIN_LIB=workflow && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
+    "watch": "node ../../scripts/generate-build-info.mjs --app \"Workflow Plugin Tester\" --out projects/workflow-plugin/public/build-info.json && ng build --watch --configuration development",
+    "test": "node ../../scripts/generate-build-info.mjs --app \"Workflow Plugin Tester\" --out projects/workflow-plugin/public/build-info.json && ng test workflow && ng test workflow-plugin"
   },
   "publishConfig": {
     "directory": "dist/xt-plugin-workflow",

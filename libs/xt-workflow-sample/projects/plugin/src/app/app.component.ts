@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Toolbar } from '@openng/optimus-ui/toolbar';
-import { XtResolverService } from 'xt-components';
+import { XtAboutComponent, XtResolverService } from 'xt-components';
 import { registerWorkflowSamplePlugin } from '../../../lib/src/lib/register';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Toolbar],
+  imports: [RouterOutlet, Toolbar, XtAboutComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })

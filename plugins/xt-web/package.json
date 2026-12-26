@@ -3,11 +3,11 @@
   "version": "1.5.1",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build web",
-    "build-deploy": "APP=web-plugin && MAIN_LIB=web && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test web && ng test web-plugin"
+    "start": "node ../../scripts/generate-build-info.mjs --app \"Web Plugin Tester\" --out projects/web-plugin/public/build-info.json && ng serve web-plugin",
+    "build": "node ../../scripts/generate-build-info.mjs --app \"Web Plugin Tester\" --out projects/web-plugin/public/build-info.json && ng build web",
+    "build-deploy": "node ../../scripts/generate-build-info.mjs --app \"Web Plugin Tester\" --out projects/web-plugin/public/build-info.json && APP=web-plugin && MAIN_LIB=web && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
+    "watch": "node ../../scripts/generate-build-info.mjs --app \"Web Plugin Tester\" --out projects/web-plugin/public/build-info.json && ng build --watch --configuration development",
+    "test": "node ../../scripts/generate-build-info.mjs --app \"Web Plugin Tester\" --out projects/web-plugin/public/build-info.json && ng test web && ng test web-plugin"
   },
   "publishConfig": {
     "directory": "dist/xt-plugin-web",

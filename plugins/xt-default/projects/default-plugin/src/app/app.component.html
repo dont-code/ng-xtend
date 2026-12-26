@@ -8,6 +8,9 @@
       <p-button icon="pi pi-tags" label="Category" [disabled]="currentPage()=='/category'" (onClick)="router.navigate(['/category'])" pTooltip="Test the category type (combo-box with existing/new values)"></p-button>
     </div>
   </ng-template>
+  <ng-template #end>
+    <xt-about appName="Default Plugin Tester" />
+  </ng-template>
 </p-toolbar>
 
 <router-outlet />

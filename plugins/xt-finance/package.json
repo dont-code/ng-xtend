@@ -3,11 +3,11 @@
   "version": "1.5.1",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build finance",
-    "build-deploy": "APP=finance-plugin && MAIN_LIB=finance && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test finance && ng test finance-plugin"
+    "start": "node ../../scripts/generate-build-info.mjs --app \"Finance Plugin Tester\" --out projects/finance-plugin/public/build-info.json && ng serve finance-plugin",
+    "build": "node ../../scripts/generate-build-info.mjs --app \"Finance Plugin Tester\" --out projects/finance-plugin/public/build-info.json && ng build finance",
+    "build-deploy": "node ../../scripts/generate-build-info.mjs --app \"Finance Plugin Tester\" --out projects/finance-plugin/public/build-info.json && APP=finance-plugin && MAIN_LIB=finance && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
+    "watch": "node ../../scripts/generate-build-info.mjs --app \"Finance Plugin Tester\" --out projects/finance-plugin/public/build-info.json && ng build --watch --configuration development",
+    "test": "node ../../scripts/generate-build-info.mjs --app \"Finance Plugin Tester\" --out projects/finance-plugin/public/build-info.json && ng test finance && ng test finance-plugin"
   },
   "publishConfig": {
     "directory": "dist/xt-plugin-finance",

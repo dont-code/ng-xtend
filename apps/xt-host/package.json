@@ -3,10 +3,10 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build host --configuration=development",
-    "build-deploy": "APP=host && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
-    "watch": "ng build --watch --configuration development",
+    "start": "node ../../scripts/generate-build-info.mjs --app \"Xtend Host\" --out projects/host/public/build-info.json && ng serve",
+    "build": "node ../../scripts/generate-build-info.mjs --app \"Xtend Host\" --out projects/host/public/build-info.json && ng build host --configuration=development",
+    "build-deploy": "node ../../scripts/generate-build-info.mjs --app \"Xtend Host\" --out projects/host/public/build-info.json && APP=host && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
+    "watch": "node ../../scripts/generate-build-info.mjs --app \"Xtend Host\" --out projects/host/public/build-info.json && ng build --watch --configuration development",
     "test": "ng test"
   },
   "private": false,

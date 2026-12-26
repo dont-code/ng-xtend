@@ -3,11 +3,11 @@
   "version": "1.5.1",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build agenda",
-    "build-deploy": "APP=agenda-plugin && MAIN_LIB=agenda && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test agenda && ng test agenda-plugin"
+    "start": "node ../../scripts/generate-build-info.mjs --app \"Agenda Plugin Tester\" --out projects/agenda-plugin/public/build-info.json && ng serve agenda-plugin",
+    "build": "node ../../scripts/generate-build-info.mjs --app \"Agenda Plugin Tester\" --out projects/agenda-plugin/public/build-info.json && ng build agenda",
+    "build-deploy": "node ../../scripts/generate-build-info.mjs --app \"Agenda Plugin Tester\" --out projects/agenda-plugin/public/build-info.json && APP=agenda-plugin && MAIN_LIB=agenda && ng build $MAIN_LIB --configuration=$BUILD && ng build $APP --configuration=$BUILD --output-path=\"../../dist/$STAGE/$APP\" --base-href=\"${BASE_HREF:-/apps/$APP/}\"",
+    "watch": "node ../../scripts/generate-build-info.mjs --app \"Agenda Plugin Tester\" --out projects/agenda-plugin/public/build-info.json && ng build --watch --configuration development",
+    "test": "node ../../scripts/generate-build-info.mjs --app \"Agenda Plugin Tester\" --out projects/agenda-plugin/public/build-info.json && ng test agenda && ng test agenda-plugin"
   },
   "publishConfig": {
     "directory": "dist/xt-plugin-agenda",

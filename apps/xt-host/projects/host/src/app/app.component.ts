@@ -9,6 +9,7 @@ import { MenuItem } from '@openng/optimus-ui/api';
 import { HostMenuComponent } from './host-menu/host-menu.component';
 import { Toast } from '@openng/optimus-ui/toast';
 import { ApplicationModelManagerService } from './application-model-manager/application-model-manager.service';
+import { XtAboutComponent } from 'xt-components';
 
 type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -21,7 +22,7 @@ export function dashboardUrlFromBaseHref(baseHref: string): string {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, ToolbarModule, ButtonModule, Drawer, HostMenuComponent, Toast, MenuModule],
+  imports: [RouterOutlet, ToolbarModule, ButtonModule, Drawer, HostMenuComponent, Toast, MenuModule, XtAboutComponent],
   providers: [],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'

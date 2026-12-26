@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.2](https://github.com/dont-code/ng-xtend/compare/dc-workflow-v1.5.1...dc-workflow-v1.5.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **dc-workflow:** filter list columns using type handler display string ([0e8d1bf](https://github.com/dont-code/ng-xtend/commit/0e8d1bfbb68a2e8eb09cdde52f664c7d2cf47b87))
+* **dc-workflow:** filter list columns using type handler display string ([a08415d](https://github.com/dont-code/ng-xtend/commit/a08415d032a53b9150ed757c0dd839e27ca9339e))
+
 ## [1.5.1](https://github.com/dont-code/ng-xtend/compare/dc-workflow-v1.5.1-next...dc-workflow-v1.5.1) (2026-12-06)
 
 

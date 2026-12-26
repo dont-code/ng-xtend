@@ -1,0 +1,46 @@
+# xt-plugin-report
+
+An ng-xtend plugin that renders `xt-report` `ReportDefinition` objects as **lists**,
+**tables**, or **graphs** backed by the ng-xtend data store.
+
+## Open-source reporting library
+
+Graphs use the **OpenNG Optimus UI Chart** component (`@openng/optimus-ui/chart`,
+MIT license), which wraps **[Chart.js](https://www.chartjs.org/)** (MIT). It is
+already part of the ng-xtend plugin stack, so no additional charting dependency is
+needed. Tables and lists are rendered by the plugin itself, applying the
+`xt-report` filter/sort/group/aggregate pipeline.
+
+## Registration
+
+```ts
+import { XtResolverService } from 'xt-components';
+import { registerReportPlugin } from 'xt-plugin-report';
+
+registerReportPlugin(resolverService);
+```
+
+This registers `ReportViewerComponent` for the `report` and `report-definition`
+value types, so a report can be displayed through `xt-render`:
+
+```html
+<xt-render valueType="report" displayMode="FULL_VIEW" [value]="reportDefinition" />
+```
+
+## Supported features
+
+- Data source: `ReportDefinition.source.entity` (and optional `source.store`) read
+  from `xt-store` via `StoreSupport`.
+- Filtering: source filters + report filters (all `ReportFilterOperator` values).
+- Sorting: multi-field `report.sortBy` with ascending/descending direction.
+- Grouping & aggregation: `report.groupBy` with `Count`, `Sum`, `Average`,
+  `Minimum`, `Maximum` (results also exposed as `${Operation}:${field}` keys for charts).
+- Display: `list` (optional `titleField`), `table` (`columns`), and `graph`
+  (`bar`, `line`, `pie`, `donut`, `area`, `scatter` via Chart.js).
+- Pagination/limit: `report.limit`.
+
+## Tester app
+
+```bash
+pnpm start
+```

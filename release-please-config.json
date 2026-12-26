@@ -38,6 +38,13 @@
             "prerelease-type": "next",
             "versioning": "prerelease"
         },
+        "plugins/xt-report": {
+            "release-type": "node",
+            "package-name": "xt-plugin-report",
+            "prerelease": true,
+            "prerelease-type": "next",
+            "versioning": "prerelease"
+        },
         "plugins/xt-idb-store": {
             "release-type": "node",
             "package-name": "xt-idb-store",

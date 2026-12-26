@@ -1,0 +1,9 @@
+<h1 class="text-2xl">Testing Report Types</h1>
+
+<div class="flex gap-2 my-4">
+  <button type="button" (click)="useReport('graph')">Graph</button>
+  <button type="button" (click)="useReport('list')">List</button>
+  <button type="button" (click)="useReport('table')">Table</button>
+</div>
+
+<xt-render [valueType]="'report'" displayMode="FULL_VIEW" [value]="report()"></xt-render>

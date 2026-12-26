@@ -1,0 +1,155 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "analytics": "e4f7a4d2-6c1b-4d9e-a2f3-8b5c1d0e9f7a",
+    "cache": {
+      "enabled": true
+    }
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "report": {
+      "projectType": "library",
+      "root": "projects/report",
+      "sourceRoot": "projects/report/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/report/tsconfig.lib.prod.json"
+            },
+            "next": {
+              "tsConfig": "projects/report/tsconfig.lib.next.json"
+            },
+            "development": {
+              "tsConfig": "projects/report/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/report/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "report-plugin": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "projects/report-plugin",
+      "sourceRoot": "projects/report-plugin/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {},
+          "configurations": {
+            "production": {
+              "target": "report-plugin:esbuild:production"
+            },
+            "next": {
+              "target": "report-plugin:esbuild:next",
+              "dev": true
+            },
+            "development": {
+              "target": "report-plugin:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "report-plugin:serve-original:development",
+            "rebuildDelay": 0,
+            "dev": true,
+            "port": 0
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/report-plugin/tsconfig.spec.json"
+          }
+        },
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/report-plugin",
+            "index": "projects/report-plugin/src/index.html",
+            "polyfills": [
+              "es-module-shims"
+            ],
+            "browser": "projects/report-plugin/src/main.ts",
+            "tsConfig": "projects/report-plugin/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/report-plugin/public"
+              },
+              {
+                "glob": "build-info.json",
+                "input": "projects/report-plugin/public",
+                "output": "."
+              }
+            ],
+            "styles": [
+              "projects/report-plugin/src/styles.css"
+            ],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "2MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "next": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "report-plugin:esbuild:production"
+            },
+            "development": {
+              "buildTarget": "report-plugin:esbuild:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4205
+          }
+        }
+      }
+    }
+  }
+}

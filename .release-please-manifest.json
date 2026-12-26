@@ -7,6 +7,7 @@
   "libs/xt-workflow-sample": "1.5.1",
   "libs/dc-workflow": "1.5.1",
   "libs/xt-report": "0.1.0",
+  "plugins/xt-report": "0.1.0",
   "plugins/xt-idb-store": "1.5.1",
   "plugins/xt-default": "1.5.1",
   "plugins/xt-intl": "1.5.1",

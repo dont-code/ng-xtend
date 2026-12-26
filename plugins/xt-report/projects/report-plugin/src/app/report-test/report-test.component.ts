@@ -1,0 +1,126 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { XtRenderComponent, XtResolverService } from 'xt-components';
+import { XtMemoryStoreProvider, XtStoreManagerService } from 'xt-store';
+import {
+  ReportAggregateOperation,
+  ReportDefinition,
+  ReportSortDirection,
+} from 'xt-report';
+
+type Sale = {
+  _id?: string;
+  product: string;
+  category: string;
+  amount: number;
+  region: string;
+};
+
+const SAMPLE_SALES: Sale[] = [
+  { _id: '1', product: 'Keyboard', category: 'Hardware', amount: 120, region: 'EU' },
+  { _id: '2', product: 'Mouse', category: 'Hardware', amount: 45, region: 'EU' },
+  { _id: '3', product: 'Monitor', category: 'Hardware', amount: 350, region: 'US' },
+  { _id: '4', product: 'Support', category: 'Services', amount: 200, region: 'US' },
+  { _id: '5', product: 'Training', category: 'Services', amount: 500, region: 'EU' },
+];
+
+@Component({
+  selector: 'app-report-test',
+  imports: [XtRenderComponent],
+  templateUrl: './report-test.component.html',
+  styleUrl: './report-test.component.css',
+})
+export class ReportTestComponent implements OnInit {
+  protected readonly storeMgr = inject(XtStoreManagerService);
+  protected readonly resolver = inject(XtResolverService);
+
+  readonly selectedReport = signal<'table' | 'list' | 'graph'>('graph');
+
+  readonly report = signal<ReportDefinition<Sale>>({
+    id: 'sales-by-category',
+    title: 'Sales by category',
+    source: { entity: 'sales' },
+    sortBy: [{ field: 'category', direction: ReportSortDirection.Ascending }],
+    groupBy: {
+      field: 'category',
+      aggregates: [
+        { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+        { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
+      ],
+    },
+    display: {
+      kind: 'graph',
+      type: 'bar',
+      xField: 'category',
+      yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
+      xLabel: 'Category',
+      yLabel: 'Amount',
+    },
+  });
+
+  async ngOnInit(): Promise<void> {
+    const provider = new XtMemoryStoreProvider<any>();
+    for (const sale of SAMPLE_SALES) {
+      await provider.storeEntity('sales', sale);
+    }
+    this.storeMgr.setDefaultStoreProvider(provider);
+  }
+
+  useReport(kind: 'table' | 'list' | 'graph'): void {
+    this.selectedReport.set(kind);
+    const base = {
+      id: `sales-${kind}`,
+      source: { entity: 'sales' },
+    };
+    if (kind === 'graph') {
+      this.report.set({
+        ...base,
+        title: 'Sales by category',
+        sortBy: [{ field: 'category', direction: ReportSortDirection.Ascending }],
+        groupBy: {
+          field: 'category',
+          aggregates: [
+            { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+            { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
+          ],
+        },
+        display: {
+          kind: 'graph',
+          type: 'bar',
+          xField: 'category',
+          yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
+          xLabel: 'Category',
+          yLabel: 'Amount',
+        },
+      });
+    } else if (kind === 'list') {
+      this.report.set({
+        ...base,
+        title: 'Sales list',
+        sortBy: [{ field: 'amount', direction: ReportSortDirection.Descending }],
+        display: {
+          kind: 'list',
+          titleField: 'product',
+          fields: [
+            { field: 'product', label: 'Product' },
+            { field: 'category', label: 'Category' },
+            { field: 'amount', label: 'Amount' },
+          ],
+        },
+      });
+    } else {
+      this.report.set({
+        ...base,
+        title: 'Sales table',
+        display: {
+          kind: 'table',
+          columns: [
+            { field: 'product', label: 'Product' },
+            { field: 'category', label: 'Category' },
+            { field: 'amount', label: 'Amount' },
+            { field: 'region', label: 'Region' },
+          ],
+        },
+      });
+    }
+  }
+}

@@ -3,6 +3,7 @@ import { XtRenderComponent, XtResolverService } from 'xt-components';
 import { XtMemoryStoreProvider, XtStoreManagerService } from 'xt-store';
 import {
   ReportAggregateOperation,
+  ReportDatePart,
   ReportDefinition,
   ReportSortDirection,
 } from 'xt-report';
@@ -13,15 +14,18 @@ type Sale = {
   category: string;
   amount: number;
   region: string;
+  date: string;
 };
 
 const SAMPLE_SALES: Sale[] = [
-  { _id: '1', product: 'Keyboard', category: 'Hardware', amount: 120, region: 'EU' },
-  { _id: '2', product: 'Mouse', category: 'Hardware', amount: 45, region: 'EU' },
-  { _id: '3', product: 'Monitor', category: 'Hardware', amount: 350, region: 'US' },
-  { _id: '4', product: 'Support', category: 'Services', amount: 200, region: 'US' },
-  { _id: '5', product: 'Training', category: 'Services', amount: 500, region: 'EU' },
+  { _id: '1', product: 'Keyboard', category: 'Hardware', amount: 120, region: 'EU', date: '2026-01-12' },
+  { _id: '2', product: 'Mouse', category: 'Hardware', amount: 45, region: 'EU', date: '2026-01-25' },
+  { _id: '3', product: 'Monitor', category: 'Hardware', amount: 350, region: 'US', date: '2026-02-03' },
+  { _id: '4', product: 'Support', category: 'Services', amount: 200, region: 'US', date: '2026-02-18' },
+  { _id: '5', product: 'Training', category: 'Services', amount: 500, region: 'EU', date: '2026-03-09' },
 ];
+
+type ReportKind = 'graph' | 'list' | 'table' | 'by-month';
 
 @Component({
   selector: 'app-report-test',
@@ -33,7 +37,7 @@ export class ReportTestComponent implements OnInit {
   protected readonly storeMgr = inject(XtStoreManagerService);
   protected readonly resolver = inject(XtResolverService);
 
-  readonly selectedReport = signal<'table' | 'list' | 'graph'>('graph');
+  readonly selectedReport = signal<ReportKind>('graph');
 
   readonly report = signal<ReportDefinition<Sale>>({
     id: 'sales-by-category',
@@ -65,7 +69,7 @@ export class ReportTestComponent implements OnInit {
     this.storeMgr.setDefaultStoreProvider(provider);
   }
 
-  useReport(kind: 'table' | 'list' | 'graph'): void {
+  useReport(kind: ReportKind): void {
     this.selectedReport.set(kind);
     const base = {
       id: `sales-${kind}`,
@@ -92,6 +96,30 @@ export class ReportTestComponent implements OnInit {
           yLabel: 'Amount',
         },
       });
+    } else if (kind === 'by-month') {
+      this.report.set({
+        ...base,
+        title: 'Sales by month',
+        sortBy: [
+          { field: 'date', datePart: ReportDatePart.Month, direction: ReportSortDirection.Ascending },
+        ],
+        groupBy: {
+          field: 'date',
+          datePart: ReportDatePart.Month,
+          aggregates: [
+            { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+            { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
+          ],
+        },
+        display: {
+          kind: 'graph',
+          type: 'line',
+          xField: 'date',
+          yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
+          xLabel: 'Month',
+          yLabel: 'Amount',
+        },
+      });
     } else if (kind === 'list') {
       this.report.set({
         ...base,
@@ -104,6 +132,7 @@ export class ReportTestComponent implements OnInit {
             { field: 'product', label: 'Product' },
             { field: 'category', label: 'Category' },
             { field: 'amount', label: 'Amount' },
+            { field: 'date', label: 'Date' },
           ],
         },
       });
@@ -111,9 +140,11 @@ export class ReportTestComponent implements OnInit {
       this.report.set({
         ...base,
         title: 'Sales table',
+        sortBy: [{ field: 'date', datePart: ReportDatePart.Day, direction: ReportSortDirection.Descending }],
         display: {
           kind: 'table',
           columns: [
+            { field: 'date', label: 'Date' },
             { field: 'product', label: 'Product' },
             { field: 'category', label: 'Category' },
             { field: 'amount', label: 'Amount' },

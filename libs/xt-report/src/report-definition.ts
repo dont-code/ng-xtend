@@ -8,6 +8,22 @@ export enum ReportSortDirection {
 }
 
 /**
+ * Date granularity used when sorting or grouping on a date field.
+ *
+ * Values are formatted in UTC and are chronologically sortable as strings:
+ * - Year: `2026`
+ * - Month: `2026-03`
+ * - Week: `2026-W12` (ISO week-numbering year and week)
+ * - Day: `2026-03-15`
+ */
+export enum ReportDatePart {
+  Year = 'Year',
+  Month = 'Month',
+  Week = 'Week',
+  Day = 'Day',
+}
+
+/**
  * Sort specification for a single field.
  */
 export interface ReportSort<T = Record<string, unknown>> {
@@ -15,6 +31,8 @@ export interface ReportSort<T = Record<string, unknown>> {
   field: keyof T & string;
   /** Sort direction. Defaults to Ascending when omitted. */
   direction?: ReportSortDirection;
+  /** When `field` holds dates, sort by this date part instead of the full value. */
+  datePart?: ReportDatePart;
 }
 
 /**
@@ -81,6 +99,8 @@ export enum ReportGroupShow {
 export interface ReportGroupBy<T = Record<string, unknown>> {
   /** Field to group rows by. */
   field: keyof T & string;
+  /** When `field` holds dates, group rows by this date part (year/month/week/day). */
+  datePart?: ReportDatePart;
   /** Aggregates to compute per group. */
   aggregates?: ReportAggregate<T>[];
   /** Which group(s) to display. Defaults to All. */

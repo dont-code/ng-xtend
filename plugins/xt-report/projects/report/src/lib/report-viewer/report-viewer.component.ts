@@ -11,6 +11,7 @@ import {
   ReportSortDirection,
 } from 'xt-report';
 import { StoreSupport, XtSimpleComponent } from 'xt-components';
+import { reportDateBucket } from './date-bucket';
 
 type Row = Record<string, any>;
 type GroupRow = Row & { __groupKey?: string; __label?: string };
@@ -70,13 +71,24 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     return display?.kind === 'list' ? display.titleField : undefined;
   });
 
-  readonly chartType = computed(() => {
+  readonly chartType = computed<
+    'bar' | 'line' | 'scatter' | 'pie' | 'doughnut' | undefined
+  >(() => {
     const display = this.display();
-    return display?.kind === 'graph'
-      ? display.type === 'donut'
-        ? 'doughnut'
-        : display.type
-      : undefined;
+    if (display?.kind !== 'graph') return undefined;
+    switch (display.type) {
+      case 'donut':
+        return 'doughnut';
+      case 'area':
+        return 'line';
+      case 'bar':
+      case 'line':
+      case 'pie':
+      case 'scatter':
+        return display.type;
+      default:
+        return 'bar';
+    }
   });
 
   readonly chartData = computed(() => {
@@ -189,10 +201,14 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     if (sortBy.length > 0) {
       result = [...result].sort((a, b) => {
         for (const sort of sortBy) {
-          const left = a[sort.field];
-          const right = b[sort.field];
+          const left = sort.datePart
+            ? reportDateBucket(a[sort.field], sort.datePart)
+            : a[sort.field];
+          const right = sort.datePart
+            ? reportDateBucket(b[sort.field], sort.datePart)
+            : b[sort.field];
           if (left === right) continue;
-          const cmp = left == null ? -1 : right == null ? 1 : left < right ? -1 : 1;
+          const cmp = left == null || left === '' ? -1 : right == null || right === '' ? 1 : left < right ? -1 : 1;
           if (sort.direction === ReportSortDirection.Descending) return -cmp;
           if (sort.direction !== ReportSortDirection.None) return cmp;
         }
@@ -204,7 +220,9 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     if (groupBy != null) {
       const groups = new Map<string, Row[]>();
       for (const row of result) {
-        const key = String(row[groupBy.field] ?? '');
+        const key = groupBy.datePart
+          ? reportDateBucket(row[groupBy.field], groupBy.datePart)
+          : String(row[groupBy.field] ?? '');
         const bucket = groups.get(key) ?? [];
         bucket.push(row);
         groups.set(key, bucket);
@@ -320,6 +338,7 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
           ? '#ffffff'
           : `hsl(${(index * 360) / Math.max(display.yFields.length, 1)}, 70%, 40%)`,
         borderWidth: 1,
+        fill: display.type === 'area',
       };
     });
     return { labels, datasets };

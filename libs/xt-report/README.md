@@ -12,8 +12,8 @@ it can be shared between frontend, backend, and tooling.
 - **source** – which entity/collection to read from the data store (plus base filters).
 - **display** – how to present the data: `list`, `table`, or `graph` (bar/line/pie/donut/area/scatter).
 - **filters** – criteria applied to the data (`=`, `!=`, `<`, `contains`, `in`, `between`, ...).
-- **sortBy** – one or more sort fields and directions.
-- **groupBy** – group rows by a field and compute aggregates (`Count`, `Sum`, `Average`, `Minimum`, `Maximum`).
+- **sortBy** – one or more sort fields and directions. On date fields, set `datePart` to `ReportDatePart.Year | Month | Week | Day` to sort by that granularity.
+- **groupBy** – group rows by a field and compute aggregates (`Count`, `Sum`, `Average`, `Minimum`, `Maximum`). On date fields, set `datePart` to `ReportDatePart.Year | Month | Week | Day` to group by year, month, ISO week or day. Buckets are UTC-formatted and chronologically sortable (`2026`, `2026-03`, `2026-W12`, `2026-03-15`).
 
 ## Example
 
@@ -22,6 +22,7 @@ import {
   ReportDefinition,
   ReportSortDirection,
   ReportAggregateOperation,
+  ReportDatePart,
 } from 'xt-report';
 
 type Sale = { product: string; category: string; amount: number; date: string };
@@ -47,6 +48,32 @@ const salesByCategory: ReportDefinition<Sale> = {
   },
 };
 ```
+
+### Grouping and sorting a date field by month / year / week / day
+
+```ts
+const salesByMonth: ReportDefinition<Sale> = {
+  title: 'Sales by month',
+  source: { entity: 'sales' },
+  sortBy: [
+    { field: 'date', datePart: ReportDatePart.Month, direction: ReportSortDirection.Ascending },
+  ],
+  groupBy: {
+    field: 'date',
+    datePart: ReportDatePart.Month,
+    aggregates: [
+      { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+    ],
+  },
+  display: {
+    kind: 'graph',
+    type: 'line',
+    xField: 'date',
+    yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total' }],
+  },
+};
+```
+
 
 ## Build
 

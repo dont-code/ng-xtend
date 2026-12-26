@@ -1,6 +1,6 @@
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { EventType, Router, RouterOutlet } from '@angular/router';
-import { StoreSupport, StoreTestHelper, XtResolverService } from 'xt-components';
+import { StoreSupport, StoreTestHelper, XtAboutComponent, XtResolverService } from 'xt-components';
 import { registerDefaultPlugin } from '../../../default/src/lib/register';
 import { XtTypeInfo } from 'xt-type';
 import { AuthorTestType, BookGenreTestType } from './test-types/ref-test-types';
@@ -12,7 +12,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Toolbar, Button, Tooltip],
+  imports: [RouterOutlet, Toolbar, Button, Tooltip, XtAboutComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

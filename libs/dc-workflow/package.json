@@ -3,11 +3,11 @@
   "version": "1.5.1",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "APP=dc-workflow && ng build $APP",
-    "build-deploy": "APP=dc-workflow && ng build $APP --configuration=$BUILD",
-    "watch": "APP=dc-workflow && ng build $APP --watch --configuration development",
-    "test": "ng test dc-workflow && ng test wfw-tester"
+    "start": "node ../../scripts/generate-build-info.mjs --app \"Workflow Framework Tester\" --out projects/wfw-tester/public/build-info.json && ng serve wfw-tester",
+    "build": "node ../../scripts/generate-build-info.mjs --app \"Workflow Framework Tester\" --out projects/wfw-tester/public/build-info.json && APP=dc-workflow && ng build $APP",
+    "build-deploy": "node ../../scripts/generate-build-info.mjs --app \"Workflow Framework Tester\" --out projects/wfw-tester/public/build-info.json && APP=dc-workflow && ng build $APP --configuration=$BUILD",
+    "watch": "node ../../scripts/generate-build-info.mjs --app \"Workflow Framework Tester\" --out projects/wfw-tester/public/build-info.json && ng build --watch --configuration development",
+    "test": "node ../../scripts/generate-build-info.mjs --app \"Workflow Framework Tester\" --out projects/wfw-tester/public/build-info.json && ng test dc-workflow && ng test wfw-tester"
   },
   "prettier": {
     "overrides": [

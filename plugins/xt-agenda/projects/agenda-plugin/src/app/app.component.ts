@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { StoreTestHelper, XtResolverService } from 'xt-components';
+import { StoreTestHelper, XtAboutComponent, XtResolverService } from 'xt-components';
 import { registerAgendaPlugin } from '../../../agenda/src/lib/register';
 import { registerDefaultPlugin } from 'xt-plugin-default';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, XtAboutComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

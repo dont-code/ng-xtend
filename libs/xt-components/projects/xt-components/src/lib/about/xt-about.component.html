@@ -1,0 +1,30 @@
+<p-button
+  icon="pi pi-info-circle"
+  [rounded]="true"
+  [text]="true"
+  [ariaLabel]="'About ' + appName()"
+  pTooltip="About this build"
+  tooltipPosition="left"
+  (onClick)="open()" />
+
+<p-dialog
+  header="About"
+  [(visible)]="visible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '24rem', maxWidth: '90vw' }"
+  [contentTemplate]="aboutContent"
+  [appendTo]="'body'"
+  styleClass="xt-about-dialog" />
+
+<ng-template #aboutContent>
+  <dl class="xt-about-details">
+    <dt>Application</dt>
+    <dd>{{ info().appName }}</dd>
+    <dt>Version</dt>
+    <dd>{{ info().version }}</dd>
+    <dt>Compiled</dt>
+    <dd>{{ formattedBuildDate() }}</dd>
+  </dl>
+</ng-template>

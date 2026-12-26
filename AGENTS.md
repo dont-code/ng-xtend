@@ -9,6 +9,12 @@
   ```
   The build output is linked into downstream `node_modules/` via symlinks (e.g. `plugins/xt-workflow/node_modules/xt-plugin-default -> ../../xt-default/dist/xt-plugin-default`). The test runner resolves the dependency from the built output, not the source.
 
+## Build info / About button
+- Each web app exposes an `<xt-about />` button in its header bar (from `xt-components`), which shows the version from `version.txt` and the compilation date/time.
+- `scripts/generate-build-info.mjs --app "<Name>" --out projects/<app>/public/build-info.json` writes the gitignored `build-info.json` asset copied next to `index.html` by Angular's `public` assets. It is invoked by each app's `start`/`build`/`build-deploy`/`watch`/`test` npm scripts.
+- If an app is built with `ng build` / `ng serve` directly (no generator), `XtAboutComponent` falls back to `XT_BUILD_INFO` defaults (`development` / "Development build").
+- The dashboard lives in the sibling `../dont-code` repo; its equivalent generator is `../dont-code/scripts/release/generate-dashboard-build-info.mjs` (version from `BUILD_VERSION`, `VERSION`, or the latest git tag).
+
 ## Carousel and Workflow Architecture
 
 ### Component hierarchy

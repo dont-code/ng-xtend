@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { StoreTestHelper, XtResolverService } from 'xt-components';
+import { StoreTestHelper, XtAboutComponent, XtResolverService } from 'xt-components';
 import { registerFinancePlugin } from '../../../finance/src/lib/register';
 import { DummyCurrencyComponent } from './dummy-currency/dummy-currency.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, XtAboutComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

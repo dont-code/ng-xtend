@@ -5,7 +5,7 @@ import { Tag } from '@openng/optimus-ui/tag';
 import { Toast } from '@openng/optimus-ui/toast';
 import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { XtResolverService } from 'xt-components';
+import { XtAboutComponent, XtResolverService } from 'xt-components';
 import { registerDefaultPlugin } from 'xt-plugin-default';
 import { XtMemoryStoreProvider, xtStoreManager } from 'xt-store';
 import { TesterSessionService } from './core/tester-session.service';
@@ -25,7 +25,7 @@ type WizardStep = {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Button, Tag, Toast, ConfirmDialog, Tooltip],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Button, Tag, Toast, ConfirmDialog, Tooltip, XtAboutComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

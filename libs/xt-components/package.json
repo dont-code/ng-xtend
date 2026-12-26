@@ -3,11 +3,11 @@
   "version": "1.5.1",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build xt-components --configuration=development && ng build tester-app --configuration=development ",
-    "build-deploy": "APP=xt-components && ng build $APP --configuration=$BUILD",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test xt-components && ng test tester-app"
+    "start": "node ../../scripts/generate-build-info.mjs --app \"Xt Components Tester\" --out projects/tester-app/public/build-info.json && ng serve tester-app",
+    "build": "node ../../scripts/generate-build-info.mjs --app \"Xt Components Tester\" --out projects/tester-app/public/build-info.json && ng build xt-components --configuration=development && ng build tester-app --configuration=development ",
+    "build-deploy": "node ../../scripts/generate-build-info.mjs --app \"Xt Components Tester\" --out projects/tester-app/public/build-info.json && APP=xt-components && ng build $APP --configuration=$BUILD",
+    "watch": "node ../../scripts/generate-build-info.mjs --app \"Xt Components Tester\" --out projects/tester-app/public/build-info.json && ng build --watch --configuration development",
+    "test": "node ../../scripts/generate-build-info.mjs --app \"Xt Components Tester\" --out projects/tester-app/public/build-info.json && ng test xt-components && ng test tester-app"
   },
   "repository": {
     "url": "https://github.com/dont-code/ng-xtend.git"

@@ -1,6 +1,6 @@
 import { Component, HostListener, inject, OnDestroy, signal } from '@angular/core';
 import { EventType, Router, RouterOutlet } from '@angular/router';
-import { XtResolverService } from 'xt-components';
+import { XtAboutComponent, XtResolverService } from 'xt-components';
 import { StoreTestBed } from 'xt-store';
 import { registerWorkflowPlugin } from '../../../workflow/src/lib/register';
 import { registerDefaultPlugin } from 'xt-plugin-default';
@@ -15,7 +15,7 @@ type ThemeMode = 'light' | 'dark' | 'system';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Toolbar, Button, Tooltip, Menu],
+  imports: [RouterOutlet, Toolbar, Button, Tooltip, Menu, XtAboutComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

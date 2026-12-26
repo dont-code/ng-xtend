@@ -19,6 +19,8 @@ export * from './lib/render/xt-render.component';
 export * from './lib/render/xt-render-sub.component';
 export * from './lib/xt-simple/xt-simple.component';
 export * from './lib/xt-composite/xt-composite.component';
+export * from './lib/about/xt-build-info';
+export * from './lib/about/xt-about.component';
 
 export * from './lib/output/xt-base-model';
 export * from './lib/output/xt-base-output';

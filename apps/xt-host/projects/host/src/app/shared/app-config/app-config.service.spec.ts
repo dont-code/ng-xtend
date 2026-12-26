@@ -110,4 +110,17 @@ describe('AppConfigService', () => {
     expect(resolved.projectApiUrl)
       .toBe(new URL('../../api/project', document.baseURI).toString());
   });
+
+  it('defaults projectApiUrl to the repository API base when missing from an API config', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({name: 'No Project URL', plugins: []})
+    } as unknown as Response);
+
+    const resolved = await (service as any).loadConfig('default');
+
+    expect(resolved.projectApiUrl)
+      .toBe(new URL('../../api/project', document.baseURI).toString().replace(/\/$/, ''));
+  });
 });

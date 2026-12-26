@@ -31,13 +31,6 @@
             "versioning": "prerelease",
             "release-as": "1.5.2"
         },
-        "libs/xt-report": {
-            "release-type": "node",
-            "package-name": "xt-report",
-            "prerelease": true,
-            "prerelease-type": "next",
-            "versioning": "prerelease"
-        },
         "plugins/xt-report": {
             "release-type": "node",
             "package-name": "xt-plugin-report",

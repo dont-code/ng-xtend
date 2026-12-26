@@ -1,12 +1,13 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { XtRenderComponent, XtResolverService } from 'xt-components';
-import { XtMemoryStoreProvider, XtStoreManagerService } from 'xt-store';
 import {
   ReportAggregateOperation,
   ReportDatePart,
   ReportDefinition,
   ReportSortDirection,
-} from 'xt-report';
+  XtRenderComponent,
+  XtResolverService,
+} from 'xt-components';
+import { XtMemoryStoreProvider, XtStoreManagerService } from 'xt-store';
 
 type Sale = {
   _id?: string;

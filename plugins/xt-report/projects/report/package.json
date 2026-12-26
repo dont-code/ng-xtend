@@ -15,7 +15,6 @@
     "@angular/router": "^22.0.0",
     "xt-components": "^1.0.0",
     "xt-store": "^1.0.0",
-    "xt-report": "^0.1.0",
     "rxjs": "^7.8.2",
     "@openng/optimus-ui": "^2.0.2",
     "primeicons": "7.0.0"

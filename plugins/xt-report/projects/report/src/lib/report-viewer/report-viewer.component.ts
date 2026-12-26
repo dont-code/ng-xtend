@@ -12,8 +12,9 @@ import {
   ReportSection,
   ReportSort,
   ReportSortDirection,
-} from 'xt-report';
-import { StoreSupport, XtSimpleComponent } from 'xt-components';
+  StoreSupport,
+  XtSimpleComponent,
+} from 'xt-components';
 import { reportDateBucket } from './date-bucket';
 
 type Row = Record<string, any>;

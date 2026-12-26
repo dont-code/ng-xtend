@@ -30,7 +30,6 @@
     "xt-components": "workspace:^",
     "xt-type": "workspace:^",
     "xt-store": "workspace:^",
-    "xt-report": "workspace:^",
     "rxjs": "^7.8.2",
     "@openng/optimus-ui": "2.0.2",
     "primeicons": "7.0.0",

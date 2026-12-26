@@ -1,4 +1,4 @@
-import { ReportDatePart } from 'xt-report';
+import { ReportDatePart } from 'xt-components';
 
 /**
  * Formats a date value into a UTC bucket for the requested granularity.

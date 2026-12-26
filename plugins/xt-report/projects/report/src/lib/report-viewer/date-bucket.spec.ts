@@ -1,5 +1,6 @@
+import '@angular/compiler';
 import { describe, expect, it } from 'vitest';
-import { ReportDatePart } from 'xt-report';
+import { ReportDatePart } from 'xt-components';
 import { reportDateBucket } from './date-bucket';
 
 describe('reportDateBucket', () => {

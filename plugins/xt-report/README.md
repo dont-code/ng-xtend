@@ -1,6 +1,6 @@
 # xt-plugin-report
 
-An ng-xtend plugin that renders `xt-report` `ReportDefinition` objects as **lists**,
+An ng-xtend plugin that renders `xt-components` `ReportDefinition` objects (from `xt-components/src/lib/definitions`) as **lists**,
 **tables**, or **graphs** backed by the ng-xtend data store.
 
 ## Open-source reporting library
@@ -9,7 +9,7 @@ Graphs use the **OpenNG Optimus UI Chart** component (`@openng/optimus-ui/chart`
 MIT license), which wraps **[Chart.js](https://www.chartjs.org/)** (MIT). It is
 already part of the ng-xtend plugin stack, so no additional charting dependency is
 needed. Tables and lists are rendered by the plugin itself, applying the
-`xt-report` filter/sort/group/aggregate pipeline.
+`xt-components` filter/sort/group/aggregate pipeline.
 
 ## Registration
 

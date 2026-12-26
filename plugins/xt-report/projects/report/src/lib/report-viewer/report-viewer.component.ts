@@ -8,6 +8,9 @@ import {
   ReportDisplay,
   ReportFilter,
   ReportGraphDisplay,
+  ReportGroupBy,
+  ReportSection,
+  ReportSort,
   ReportSortDirection,
 } from 'xt-report';
 import { StoreSupport, XtSimpleComponent } from 'xt-components';
@@ -15,13 +18,30 @@ import { reportDateBucket } from './date-bucket';
 
 type Row = Record<string, any>;
 type GroupRow = Row & { __groupKey?: string; __label?: string };
+type ChartKind = 'bar' | 'line' | 'scatter' | 'pie' | 'doughnut' | undefined;
+type Column = { field: string; label: string; format?: string };
+
+/** A resolved section with prepared rows and presentation data. */
+export interface ResolvedReportSection {
+  key: string;
+  title?: string;
+  display: ReportDisplay;
+  rows: Row[];
+  columns: Column[];
+  listTitleField?: string;
+  chartType?: ChartKind;
+  chartData?: { labels: string[]; datasets: any[] };
+  chartOptions?: Record<string, unknown>;
+}
 
 /**
- * Displays a ReportDefinition (list, table or graph) against the ng-xtend data store.
+ * Displays a ReportDefinition (one or more lists, tables or charts) against the
+ * ng-xtend data store.
  *
  * The ReportDefinition is provided as the component's display value (or as the
- * `reportInput` signal); rows are loaded from the configured store entity and
- * then filtered, sorted, grouped and aggregated locally before rendering.
+ * `reportInput` signal). Rows are loaded once from the configured store entity;
+ * each section then applies its own filters, sorting, grouping and aggregation
+ * before rendering.
  *
  * Graphs are rendered with the OpenNG Optimus UI Chart component (MIT), which
  * is based on Chart.js — the open-source charting library already used across
@@ -38,7 +58,8 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   /** Optional report definition passed directly as a component input. */
   reportInput = signal<ReportDefinition | undefined>(undefined);
 
-  rows = signal<Row[]>([]);
+  /** Raw rows loaded from the store (before per-section preparation). */
+  rawRows = signal<Row[]>([]);
   loading = signal(false);
   error = signal<string | undefined>(undefined);
 
@@ -50,72 +71,47 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   readonly title = computed(() => this.report()?.title ?? '');
   readonly display = computed<ReportDisplay | undefined>(() => this.report()?.display);
 
-  readonly columns = computed(() => {
-    const display = this.display();
-    const fields = display?.kind === 'table'
-      ? display.columns
-      : display?.kind === 'list'
-        ? display.fields
-        : undefined;
-    return (
-      fields?.map((c) => ({
-        field: c.field,
-        label: c.label ?? c.field,
-        format: c.format,
-      })) ?? this.defaultColumns()
-    );
+  /** All resolved sections (tables, lists, charts) of the report. */
+  readonly sections = computed<ResolvedReportSection[]>(() => {
+    const definition = this.report();
+    if (definition == null) return [];
+    const raw = this.rawRows();
+    const entries: ReportSection[] =
+      definition.sections != null && definition.sections.length > 0
+        ? definition.sections
+        : definition.display != null
+          ? [{ display: definition.display }]
+          : [];
+
+    return entries.map((section, index) => {
+      const display = section.display;
+      const rows = this.prepareRows(
+        raw,
+        definition.source.filters ?? [],
+        [...(definition.filters ?? []), ...(section.filters ?? [])],
+        section.sortBy ?? definition.sortBy,
+        section.groupBy ?? definition.groupBy,
+        section.limit ?? definition.limit,
+      );
+      const resolved: ResolvedReportSection = {
+        key: section.id ?? `${definition.id ?? 'report'}-section-${index}`,
+        title: section.title,
+        display,
+        rows,
+        columns: this.columnsFor(display, rows),
+        listTitleField: display.kind === 'list' ? display.titleField : undefined,
+      };
+      if (display.kind === 'graph') {
+        resolved.chartType = this.chartTypeFor(display);
+        resolved.chartData = this.buildChartData(display, rows);
+        resolved.chartOptions = this.buildChartOptions(display);
+      }
+      return resolved;
+    });
   });
 
-  readonly listTitleField = computed<string | undefined>(() => {
-    const display = this.display();
-    return display?.kind === 'list' ? display.titleField : undefined;
-  });
-
-  readonly chartType = computed<
-    'bar' | 'line' | 'scatter' | 'pie' | 'doughnut' | undefined
-  >(() => {
-    const display = this.display();
-    if (display?.kind !== 'graph') return undefined;
-    switch (display.type) {
-      case 'donut':
-        return 'doughnut';
-      case 'area':
-        return 'line';
-      case 'bar':
-      case 'line':
-      case 'pie':
-      case 'scatter':
-        return display.type;
-      default:
-        return 'bar';
-    }
-  });
-
-  readonly chartData = computed(() => {
-    const display = this.display();
-    if (display?.kind !== 'graph') return undefined;
-    return this.buildChartData(display, this.rows());
-  });
-
-  readonly chartOptions = computed(() => {
-    const display = this.display();
-    if (display?.kind !== 'graph') return undefined;
-    const isPie = display.type === 'pie' || display.type === 'donut';
-    return {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        title: { display: false },
-        legend: { display: true },
-      },
-      scales: isPie
-        ? {}
-        : {
-            x: { title: { display: display.xLabel != null, text: display.xLabel } },
-            y: { title: { display: display.yLabel != null, text: display.yLabel } },
-          },
-    };
-  });
+  /** Convenience accessor for the first section's prepared rows. */
+  readonly rows = computed<Row[]>(() => this.sections()[0]?.rows ?? []);
 
   constructor() {
     super();
@@ -127,28 +123,27 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
 
   /** Allows callers to override the loaded data (useful for testing / static reports). */
   setRows(rows: Row[]): void {
-    this.rows.set(rows);
+    this.rawRows.set(rows);
   }
 
   private isReportDefinition(value: unknown): value is ReportDefinition {
+    if (value == null || typeof value !== 'object') return false;
+    const candidate = value as any;
     return (
-      value != null &&
-      typeof value === 'object' &&
-      'source' in value &&
-      'display' in value &&
-      (value as any).source?.entity != null &&
-      (value as any).display?.kind != null
+      candidate.source?.entity != null &&
+      (candidate.display?.kind != null ||
+        (Array.isArray(candidate.sections) && candidate.sections.length > 0))
     );
   }
 
   private async loadRows(definition?: ReportDefinition): Promise<void> {
     if (definition == null) {
-      this.rows.set([]);
+      this.rawRows.set([]);
       return;
     }
     if (!StoreSupport.isStoreManagerAvailable()) {
       this.error.set('No data store manager is available.');
-      this.rows.set([]);
+      this.rawRows.set([]);
       return;
     }
 
@@ -160,47 +155,54 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
         ? manager.getProviderSafe(definition.source.store)
         : manager.getDefaultProviderSafe();
       const criteria = [...(definition.source.filters ?? []), ...(definition.filters ?? [])]
+        .filter((filter) => this.toStoreOperator(filter) != null)
         .map((filter) =>
           StoreSupport.newStoreCriteria(
             filter.field as never,
             filter.value,
-            this.toStoreOperator(filter),
+            this.toStoreOperator(filter)!,
           ),
         );
       const loaded = await firstValueFrom(
         provider.searchEntities(definition.source.entity, ...criteria),
       );
-      this.rows.set(this.prepareRows((loaded ?? []) as Row[], definition));
+      this.rawRows.set((loaded ?? []) as Row[]);
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : String(err));
-      this.rows.set([]);
+      this.rawRows.set([]);
     } finally {
       this.loading.set(false);
     }
   }
 
-  private toStoreOperator(filter: ReportFilter): '=' | '<' | '<=' {
-    switch (filter.operator) {
+  /** Only operators supported by StoreSupport are pushed down to the store query. */
+  private toStoreOperator(filter: ReportFilter): '=' | '<' | '<=' | undefined {
+    const operator = filter.operator ?? '=';
+    switch (operator) {
+      case '=':
       case '<':
       case '<=':
-        return filter.operator;
+        return operator;
       default:
-        return '=';
+        return undefined;
     }
   }
 
-  private prepareRows(rows: Row[], definition: ReportDefinition): Row[] {
-    let result = rows.filter(
-      (row) => definition.source.filters?.every((f) => this.matches(row, f)) ?? true,
-    );
-    result = result.filter(
-      (row) => definition.filters?.every((f) => this.matches(row, f)) ?? true,
-    );
+  private prepareRows(
+    rows: Row[],
+    sourceFilters: ReportFilter[],
+    filters: ReportFilter[],
+    sortBy?: ReportSort[],
+    groupBy?: ReportGroupBy,
+    limit?: number,
+  ): Row[] {
+    let result = rows.filter((row) => sourceFilters.every((f) => this.matches(row, f)));
+    result = result.filter((row) => filters.every((f) => this.matches(row, f)));
 
-    const sortBy = definition.sortBy ?? [];
-    if (sortBy.length > 0) {
+    const sorts = sortBy ?? [];
+    if (sorts.length > 0) {
       result = [...result].sort((a, b) => {
-        for (const sort of sortBy) {
+        for (const sort of sorts) {
           const left = sort.datePart
             ? reportDateBucket(a[sort.field], sort.datePart)
             : a[sort.field];
@@ -216,7 +218,6 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
       });
     }
 
-    const groupBy = definition.groupBy;
     if (groupBy != null) {
       const groups = new Map<string, Row[]>();
       for (const row of result) {
@@ -235,11 +236,7 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
           __label: groupBy.label ?? key,
         };
         for (const aggregate of groupBy.aggregates ?? []) {
-          const value = this.aggregate(
-            bucket,
-            aggregate.field,
-            aggregate.operation,
-          );
+          const value = this.aggregate(bucket, aggregate.field, aggregate.operation);
           out[`${aggregate.operation}:${aggregate.field}`] = value;
           out[aggregate.label ?? `${aggregate.operation} of ${aggregate.field}`] = value;
         }
@@ -248,8 +245,8 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
       result = grouped;
     }
 
-    if (definition.limit != null && definition.limit >= 0) {
-      result = result.slice(0, definition.limit);
+    if (limit != null && limit >= 0) {
+      result = result.slice(0, limit);
     }
     return result;
   }
@@ -310,13 +307,61 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     }
   }
 
-  private defaultColumns(): { field: string; label: string }[] {
-    const rows = this.rows();
+  private columnsFor(display: ReportDisplay, rows: Row[]): Column[] {
+    const fields = display.kind === 'table'
+      ? display.columns
+      : display.kind === 'list'
+        ? display.fields
+        : undefined;
+    return (
+      fields?.map((c) => ({
+        field: c.field,
+        label: c.label ?? c.field,
+        format: c.format,
+      })) ?? this.defaultColumns(rows)
+    );
+  }
+
+  private defaultColumns(rows: Row[]): Column[] {
     if (rows.length === 0) return [];
     return Object.keys(rows[0])
       .filter((key) => !key.startsWith('__'))
       .slice(0, 8)
       .map((field) => ({ field, label: field }));
+  }
+
+  private chartTypeFor(display: ReportGraphDisplay): ChartKind {
+    switch (display.type) {
+      case 'donut':
+        return 'doughnut';
+      case 'area':
+        return 'line';
+      case 'bar':
+      case 'line':
+      case 'pie':
+      case 'scatter':
+        return display.type;
+      default:
+        return 'bar';
+    }
+  }
+
+  private buildChartOptions(display: ReportGraphDisplay): Record<string, unknown> {
+    const isPie = display.type === 'pie' || display.type === 'donut';
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        title: { display: false },
+        legend: { display: true },
+      },
+      scales: isPie
+        ? {}
+        : {
+            x: { title: { display: display.xLabel != null, text: display.xLabel } },
+            y: { title: { display: display.yLabel != null, text: display.yLabel } },
+          },
+    };
   }
 
   private buildChartData(display: ReportGraphDisplay, rows: Row[]) {

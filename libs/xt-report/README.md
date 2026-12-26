@@ -2,10 +2,13 @@
 
 TypeScript model for describing reports in the ng-xtend / Dont-code ecosystem.
 
-A `ReportDefinition` describes how to read data from a store and present it as a
-**list**, **table**, or **graph**, with optional **filters**, **sorting**, and
-**grouping/aggregation**. The model is pure TypeScript (no Angular dependency) so
-it can be shared between frontend, backend, and tooling.
+A `ReportDefinition` describes how to read data from a store and present it as
+one or more **lists**, **tables**, or **graphs**, with optional **filters**,
+**sorting**, and **grouping/aggregation**. Use `display` for a single view or
+`sections` to combine multiple tables and charts in one report (each section can
+have its own title, filters, sortBy, groupBy and limit). The model is pure
+TypeScript (no Angular dependency) so it can be shared between frontend, backend,
+and tooling.
 
 ## Concepts
 
@@ -73,6 +76,32 @@ const salesByMonth: ReportDefinition<Sale> = {
   },
 };
 ```
+
+### Multiple tables and charts in one report
+
+```ts
+const salesDashboard: ReportDefinition<Sale> = {
+  title: 'Sales dashboard',
+  source: { entity: 'sales' },
+  sections: [
+    {
+      title: 'Sales by category',
+      groupBy: { field: 'category' },
+      display: { kind: 'graph', type: 'bar', xField: 'category', yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum }] },
+    },
+    {
+      title: 'Sales by month',
+      groupBy: { field: 'date', datePart: ReportDatePart.Month },
+      display: { kind: 'graph', type: 'line', xField: 'date', yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum }] },
+    },
+    {
+      title: 'Sales detail',
+      display: { kind: 'table', columns: [{ field: 'date' }, { field: 'product' }, { field: 'amount' }] },
+    },
+  ],
+};
+```
+
 
 
 ## Build

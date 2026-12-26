@@ -41,7 +41,10 @@ value types, so a report can be displayed through `xt-render`:
   value with the bucket so tables and charts display it directly.
 - Display: `list` (optional `titleField`), `table` (`columns`), and `graph`
   (`bar`, `line`, `pie`, `donut`, `area`, `scatter` via Chart.js).
-- Pagination/limit: `report.limit`.
+- Multiple tables/charts: either a single `display` or `sections[]`, where each
+  `ReportSection` has its own `title`, `display`, `filters`, `sortBy`, `groupBy`
+  and `limit` while sharing the report's `source` and base filters.
+- Pagination/limit: `report.limit` (or `section.limit`).
 
 ## Tester app
 

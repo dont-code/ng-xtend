@@ -202,12 +202,33 @@ export interface ReportSource<T = Record<string, unknown>> {
 }
 
 /**
- * A complete, serializable description of a report.
+ * A single visual section within a report (a table, list, or chart).
  *
- * A report selects data from a store source and presents it as a list, table, or
- * graph, with optional filtering, sorting, and grouping.
+ * Sections share the report's data source and base filters, but can override
+ * sorting, grouping, limit and add their own filters so a report can contain
+ * multiple tables and charts over the same dataset.
  */
-export interface ReportDefinition<T = Record<string, unknown>> {
+export interface ReportSection<T = Record<string, unknown>> {
+  /** Unique identifier for the section within the report. */
+  id?: string;
+  /** Optional section heading. */
+  title?: string;
+  /** Visual presentation for this section. */
+  display: ReportDisplay<T>;
+  /** Additional filters applied to this section on top of the report filters. */
+  filters?: ReportFilter<T>[];
+  /** Section-specific sort order (falls back to the report's sortBy). */
+  sortBy?: ReportSort<T>[];
+  /** Section-specific grouping (falls back to the report's groupBy). */
+  groupBy?: ReportGroupBy<T>;
+  /** Section-specific maximum number of rows/items (falls back to the report's limit). */
+  limit?: number;
+}
+
+/**
+ * Common properties of a report definition.
+ */
+export interface ReportDefinitionBase<T = Record<string, unknown>> {
   /** Unique identifier for the report. */
   id?: string;
   /** Human-readable report title. */
@@ -216,17 +237,28 @@ export interface ReportDefinition<T = Record<string, unknown>> {
   description?: string;
   /** Data source for the report. */
   source: ReportSource<T>;
-  /** How the report is presented. */
-  display: ReportDisplay<T>;
   /** User/configurable filters applied on top of the source filters. */
   filters?: ReportFilter<T>[];
-  /** Sort order applied to the report results. */
+  /** Default sort order applied to the report results. */
   sortBy?: ReportSort<T>[];
-  /** Grouping applied to the report results. */
+  /** Default grouping applied to the report results. */
   groupBy?: ReportGroupBy<T>;
-  /** Maximum number of rows/items to return. */
+  /** Default maximum number of rows/items to return. */
   limit?: number;
 }
+
+/**
+ * A complete, serializable description of a report.
+ *
+ * A report selects data from a store source and presents it as one `display` or
+ * multiple `sections` (tables, lists, charts), with optional filtering, sorting,
+ * and grouping. At least one of `display` or `sections` must be provided.
+ */
+export type ReportDefinition<T = Record<string, unknown>> = ReportDefinitionBase<T> &
+  (
+    | { display: ReportDisplay<T>; sections?: ReportSection<T>[] }
+    | { display?: ReportDisplay<T>; sections: ReportSection<T>[] }
+  );
 
 /**
  * A convenience alias for a report definition over an untyped record.

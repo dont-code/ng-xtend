@@ -11,6 +11,19 @@
   font-weight: 600;
 }
 
+.xt-report__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.xt-report__section-title {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
 .xt-report__status,
 .xt-report__error {
   margin: 0;

@@ -8,52 +8,69 @@
       <p class="xt-report__status">Loading report…</p>
     } @else if (error(); as message) {
       <p class="xt-report__error">{{ message }}</p>
-    } @else if (display()?.kind === 'graph') {
-      <div class="xt-report__chart">
-        @if (chartType(); as type) {
-          <p-chart [type]="type" [data]="chartData()" [options]="chartOptions()" [responsive]="true"></p-chart>
-        }
-      </div>
-    } @else if (rows().length === 0) {
-      <p class="xt-report__status">No data</p>
-    } @else if (display()?.kind === 'list') {
-      <ul class="xt-report__list">
-        @for (row of rows(); track $index) {
-          <li>
-            @if (listTitleField(); as titleField) {
-              <strong>{{ row[titleField] }}</strong>
-              @for (col of columns(); track col.field) {
-                @if (col.field !== titleField) {
-                  <span class="xt-report__list-item-field">{{ col.label }}: {{ row[col.field] }}</span>
-                }
-              }
-            } @else {
-              @for (col of columns(); track col.field) {
-                <span>{{ col.label }}: {{ row[col.field] }}</span>
-              }
-            }
-          </li>
-        }
-      </ul>
     } @else {
-      <table class="xt-report__table">
-        <thead>
-          <tr>
-            @for (col of columns(); track col.field) {
-              <th>{{ col.label }}</th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track $index) {
-            <tr>
-              @for (col of columns(); track col.field) {
-                <td>{{ row[col.field] }}</td>
-              }
-            </tr>
+      @for (section of sections(); track section.key) {
+        <div class="xt-report__section">
+          @if (section.title) {
+            <h4 class="xt-report__section-title">{{ section.title }}</h4>
           }
-        </tbody>
-      </table>
+
+          @if (section.display.kind === 'graph') {
+            <div class="xt-report__chart">
+              @if (section.chartType; as type) {
+                <p-chart
+                  [type]="type"
+                  [data]="section.chartData"
+                  [options]="section.chartOptions"
+                  [responsive]="true"
+                ></p-chart>
+              }
+            </div>
+          } @else if (section.rows.length === 0) {
+            <p class="xt-report__status">No data</p>
+          } @else if (section.display.kind === 'list') {
+            <ul class="xt-report__list">
+              @for (row of section.rows; track $index) {
+                <li>
+                  @if (section.listTitleField; as titleField) {
+                    <strong>{{ row[titleField] }}</strong>
+                    @for (col of section.columns; track col.field) {
+                      @if (col.field !== titleField) {
+                        <span class="xt-report__list-item-field">{{ col.label }}: {{ row[col.field] }}</span>
+                      }
+                    }
+                  } @else {
+                    @for (col of section.columns; track col.field) {
+                      <span>{{ col.label }}: {{ row[col.field] }}</span>
+                    }
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <table class="xt-report__table">
+              <thead>
+                <tr>
+                  @for (col of section.columns; track col.field) {
+                    <th>{{ col.label }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of section.rows; track $index) {
+                  <tr>
+                    @for (col of section.columns; track col.field) {
+                      <td>{{ row[col.field] }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      } @empty {
+        <p class="xt-report__status">No sections defined</p>
+      }
     }
   </section>
 }

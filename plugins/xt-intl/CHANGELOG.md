@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.2](https://github.com/dont-code/ng-xtend/compare/xt-plugin-intl-v1.5.1...xt-plugin-intl-v1.5.2) (2026-12-26)
+
+
+### Miscellaneous Chores
+
+* **xt-plugin-intl:** Synchronize xt-components versions
+
 ## [1.5.1](https://github.com/dont-code/ng-xtend/compare/xt-plugin-intl-v1.5.1-next...xt-plugin-intl-v1.5.1) (2026-12-06)
 
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.5.2](https://github.com/dont-code/ng-xtend/compare/xt-plugin-default-v1.5.1...xt-plugin-default-v1.5.2) (2026-12-26)
+
+
+### Features
+
+* category component ([4e55a56](https://github.com/dont-code/ng-xtend/commit/4e55a56abf376057b47be51b1091a00e232deaf7))
+* category component ([4e55a56](https://github.com/dont-code/ng-xtend/commit/4e55a56abf376057b47be51b1091a00e232deaf7))
+* category component ([77a74d9](https://github.com/dont-code/ng-xtend/commit/77a74d918da2a00e8c324f89420df5b2719fbfbf))
+
+
+### Bug Fixes
+
+* **default:** sort list columns using type handler compare ([cc231a7](https://github.com/dont-code/ng-xtend/commit/cc231a725b215bb9d66fa04cc5959a31dec29d01))
+* unit test money-amount sort ([fcc2111](https://github.com/dont-code/ng-xtend/commit/fcc21111683eecbf902c54333451108b79a53d08))
+* unit test money-amount sort ([f1027af](https://github.com/dont-code/ng-xtend/commit/f1027af25a26bff268fae241b0adfbbd4d93e6f4))
+
 ## [1.5.1](https://github.com/dont-code/ng-xtend/compare/xt-plugin-default-v1.5.1-next...xt-plugin-default-v1.5.1) (2026-12-06)
 
 

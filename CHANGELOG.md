@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.5.2](https://github.com/dont-code/ng-xtend/compare/ng-xtend-v1.5.2...ng-xtend-v1.5.2) (2026-12-26)
+
+
+### Features
+
+* category component ([4e55a56](https://github.com/dont-code/ng-xtend/commit/4e55a56abf376057b47be51b1091a00e232deaf7))
+* category component ([4e55a56](https://github.com/dont-code/ng-xtend/commit/4e55a56abf376057b47be51b1091a00e232deaf7))
+* category component ([77a74d9](https://github.com/dont-code/ng-xtend/commit/77a74d918da2a00e8c324f89420df5b2719fbfbf))
+* **host:** read repository config from project API first ([7655569](https://github.com/dont-code/ng-xtend/commit/76555697b5652eeeab9f60ef043aa4b8c94fe37d))
+
+
+### Bug Fixes
+
+* **dc-workflow:** filter list columns using type handler display string ([0e8d1bf](https://github.com/dont-code/ng-xtend/commit/0e8d1bfbb68a2e8eb09cdde52f664c7d2cf47b87))
+* **dc-workflow:** filter list columns using type handler display string ([a08415d](https://github.com/dont-code/ng-xtend/commit/a08415d032a53b9150ed757c0dd839e27ca9339e))
+* **default:** sort list columns using type handler compare ([cc231a7](https://github.com/dont-code/ng-xtend/commit/cc231a725b215bb9d66fa04cc5959a31dec29d01))
+* **host:** default projectApiUrl to repository API base ([98b3b5e](https://github.com/dont-code/ng-xtend/commit/98b3b5e303d71c13627ee80f3f59cda914b65fb1))
+* **host:** default projectApiUrl to repository API base ([0c62a2b](https://github.com/dont-code/ng-xtend/commit/0c62a2b0204e2fcdcb10e5f06c40d4914f1075d9))
+* **host:** resolve relative repository URLs from API config ([c9ea08e](https://github.com/dont-code/ng-xtend/commit/c9ea08ee9b0ae42e5b8e0c8c784bf279bce4cd05))
+* **host:** resolve relative repository URLs from API config ([8bb04d8](https://github.com/dont-code/ng-xtend/commit/8bb04d8d462404a18af6d234777626a26b775c36))
+* unit test money-amount sort ([fcc2111](https://github.com/dont-code/ng-xtend/commit/fcc21111683eecbf902c54333451108b79a53d08))
+* unit test money-amount sort ([f1027af](https://github.com/dont-code/ng-xtend/commit/f1027af25a26bff268fae241b0adfbbd4d93e6f4))
+
 ## [1.5.2](https://github.com/dont-code/ng-xtend/compare/ng-xtend-v1.5.1...ng-xtend-v1.5.2) (2026-12-17)
 
 

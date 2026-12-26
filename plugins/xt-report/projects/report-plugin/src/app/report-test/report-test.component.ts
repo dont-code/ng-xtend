@@ -105,12 +105,14 @@ export class ReportTestComponent implements OnInit {
     ],
   });
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
     const provider = new XtMemoryStoreProvider<any>();
-    for (const sale of SAMPLE_SALES) {
-      await provider.storeEntity('sales', sale);
-    }
+    // Register the provider and seed data synchronously before child report
+    // components run their effects (StoreSupport reads the global manager).
     this.storeMgr.setDefaultStoreProvider(provider);
+    for (const sale of SAMPLE_SALES) {
+      void provider.storeEntity('sales', sale);
+    }
   }
 
   useReport(kind: ReportKind): void {

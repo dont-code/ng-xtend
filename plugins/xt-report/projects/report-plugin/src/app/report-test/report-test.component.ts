@@ -3,6 +3,7 @@ import {
   ReportAggregateOperation,
   ReportDatePart,
   ReportDefinition,
+  ReportGraphType,
   ReportSortDirection,
   XtRenderComponent,
   XtResolverService,
@@ -26,7 +27,15 @@ const SAMPLE_SALES: Sale[] = [
   { _id: '5', product: 'Training', category: 'Services', amount: 500, region: 'EU', date: '2026-03-09' },
 ];
 
-type ReportKind = 'dashboard' | 'graph' | 'list' | 'table' | 'by-month';
+const TABLE_COLUMNS = [
+  { field: 'date', label: 'Date' },
+  { field: 'product', label: 'Product' },
+  { field: 'category', label: 'Category' },
+  { field: 'amount', label: 'Amount' },
+  { field: 'region', label: 'Region' },
+] as const;
+
+type ReportKind = 'dashboard' | 'graph' | 'by-month' | 'list' | 'table' | 'grouped-table';
 
 @Component({
   selector: 'app-report-test',
@@ -38,72 +47,11 @@ export class ReportTestComponent implements OnInit {
   protected readonly storeMgr = inject(XtStoreManagerService);
   protected readonly resolver = inject(XtResolverService);
 
+  readonly chartTypes: ReportGraphType[] = ['bar', 'line', 'pie', 'donut', 'area', 'scatter'];
+  readonly selectedChartType = signal<ReportGraphType>('bar');
   readonly selectedReport = signal<ReportKind>('dashboard');
 
-  readonly report = signal<ReportDefinition<Sale>>({
-    id: 'sales-dashboard',
-    title: 'Sales dashboard',
-    source: { entity: 'sales' },
-    sections: [
-      {
-        id: 'sales-by-category',
-        title: 'Sales by category (bar chart)',
-        sortBy: [{ field: 'category', direction: ReportSortDirection.Ascending }],
-        groupBy: {
-          field: 'category',
-          aggregates: [
-            { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
-            { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
-          ],
-        },
-        display: {
-          kind: 'graph',
-          type: 'bar',
-          xField: 'category',
-          yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
-          xLabel: 'Category',
-          yLabel: 'Amount',
-        },
-      },
-      {
-        id: 'sales-by-month',
-        title: 'Sales by month (line chart)',
-        sortBy: [
-          { field: 'date', datePart: ReportDatePart.Month, direction: ReportSortDirection.Ascending },
-        ],
-        groupBy: {
-          field: 'date',
-          datePart: ReportDatePart.Month,
-          aggregates: [
-            { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
-          ],
-        },
-        display: {
-          kind: 'graph',
-          type: 'line',
-          xField: 'date',
-          yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
-          xLabel: 'Month',
-          yLabel: 'Amount',
-        },
-      },
-      {
-        id: 'sales-table',
-        title: 'Sales detail (table)',
-        sortBy: [{ field: 'date', datePart: ReportDatePart.Day, direction: ReportSortDirection.Descending }],
-        display: {
-          kind: 'table',
-          columns: [
-            { field: 'date', label: 'Date' },
-            { field: 'product', label: 'Product' },
-            { field: 'category', label: 'Category' },
-            { field: 'amount', label: 'Amount' },
-            { field: 'region', label: 'Region' },
-          ],
-        },
-      },
-    ],
-  });
+  readonly report = signal<ReportDefinition<Sale>>(this.buildReport('dashboard'));
 
   ngOnInit(): void {
     const provider = new XtMemoryStoreProvider<any>();
@@ -115,35 +63,50 @@ export class ReportTestComponent implements OnInit {
     }
   }
 
+  selectChartType(type: ReportGraphType): void {
+    this.selectedChartType.set(type);
+    const kind = this.selectedReport();
+    this.useReport(kind === 'list' || kind === 'table' || kind === 'grouped-table' ? 'graph' : kind);
+  }
+
   useReport(kind: ReportKind): void {
     this.selectedReport.set(kind);
+    this.report.set(this.buildReport(kind));
+  }
+
+  private buildReport(kind: ReportKind): ReportDefinition<Sale> {
     const base = {
       id: `sales-${kind}`,
       source: { entity: 'sales' },
     };
+    const chartType = this.selectedChartType();
+
     if (kind === 'dashboard') {
-      this.report.set({
+      return {
         ...base,
         title: 'Sales dashboard',
         sections: [
           {
-            title: 'Sales by category (bar chart)',
+            title: `Sales by category (${chartType} chart)`,
             sortBy: [{ field: 'category', direction: ReportSortDirection.Ascending }],
             groupBy: {
               field: 'category',
               aggregates: [
                 { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+                { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
               ],
             },
             display: {
               kind: 'graph',
-              type: 'bar',
+              type: chartType,
               xField: 'category',
               yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
+              xLabel: 'Category',
+              yLabel: 'Amount',
             },
           },
           {
-            title: 'Sales by month (line chart)',
+            title: `Sales by month (${chartType} chart)`,
             sortBy: [
               { field: 'date', datePart: ReportDatePart.Month, direction: ReportSortDirection.Ascending },
             ],
@@ -156,28 +119,28 @@ export class ReportTestComponent implements OnInit {
             },
             display: {
               kind: 'graph',
-              type: 'line',
+              type: chartType,
               xField: 'date',
               yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
+              xLabel: 'Month',
+              yLabel: 'Amount',
             },
           },
           {
             title: 'Sales detail (table)',
             display: {
               kind: 'table',
-              columns: [
-                { field: 'date', label: 'Date' },
-                { field: 'product', label: 'Product' },
-                { field: 'amount', label: 'Amount' },
-              ],
+              columns: [...TABLE_COLUMNS],
             },
           },
         ],
-      });
-    } else if (kind === 'graph') {
-      this.report.set({
+      };
+    }
+
+    if (kind === 'graph') {
+      return {
         ...base,
-        title: 'Sales by category',
+        title: `Sales by category (${chartType} chart)`,
         sortBy: [{ field: 'category', direction: ReportSortDirection.Ascending }],
         groupBy: {
           field: 'category',
@@ -188,17 +151,19 @@ export class ReportTestComponent implements OnInit {
         },
         display: {
           kind: 'graph',
-          type: 'bar',
+          type: chartType,
           xField: 'category',
           yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
           xLabel: 'Category',
           yLabel: 'Amount',
         },
-      });
-    } else if (kind === 'by-month') {
-      this.report.set({
+      };
+    }
+
+    if (kind === 'by-month') {
+      return {
         ...base,
-        title: 'Sales by month',
+        title: `Sales by month (${chartType} chart)`,
         sortBy: [
           { field: 'date', datePart: ReportDatePart.Month, direction: ReportSortDirection.Ascending },
         ],
@@ -212,45 +177,58 @@ export class ReportTestComponent implements OnInit {
         },
         display: {
           kind: 'graph',
-          type: 'line',
+          type: chartType,
           xField: 'date',
           yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
           xLabel: 'Month',
           yLabel: 'Amount',
         },
-      });
-    } else if (kind === 'list') {
-      this.report.set({
+      };
+    }
+
+    if (kind === 'list') {
+      return {
         ...base,
         title: 'Sales list',
         sortBy: [{ field: 'amount', direction: ReportSortDirection.Descending }],
         display: {
           kind: 'list',
           titleField: 'product',
-          fields: [
-            { field: 'product', label: 'Product' },
-            { field: 'category', label: 'Category' },
-            { field: 'amount', label: 'Amount' },
-            { field: 'date', label: 'Date' },
-          ],
+          fields: [...TABLE_COLUMNS],
         },
-      });
-    } else {
-      this.report.set({
-        ...base,
-        title: 'Sales table',
-        sortBy: [{ field: 'date', datePart: ReportDatePart.Day, direction: ReportSortDirection.Descending }],
-        display: {
-          kind: 'table',
-          columns: [
-            { field: 'date', label: 'Date' },
-            { field: 'product', label: 'Product' },
-            { field: 'category', label: 'Category' },
-            { field: 'amount', label: 'Amount' },
-            { field: 'region', label: 'Region' },
-          ],
-        },
-      });
+      };
     }
+
+    const tableDisplay = {
+      kind: 'table' as const,
+      columns: [...TABLE_COLUMNS],
+    };
+
+    if (kind === 'grouped-table') {
+      return {
+        ...base,
+        title: 'Sales grouped by category',
+        sortBy: [
+          { field: 'category', direction: ReportSortDirection.Ascending },
+          { field: 'date', datePart: ReportDatePart.Day, direction: ReportSortDirection.Descending },
+        ],
+        groupBy: {
+          field: 'category',
+          headerRows: true,
+          aggregates: [
+            { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+            { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
+          ],
+        },
+        display: tableDisplay,
+      };
+    }
+
+    return {
+      ...base,
+      title: 'Sales table',
+      sortBy: [{ field: 'date', datePart: ReportDatePart.Day, direction: ReportSortDirection.Descending }],
+      display: tableDisplay,
+    };
   }
 }

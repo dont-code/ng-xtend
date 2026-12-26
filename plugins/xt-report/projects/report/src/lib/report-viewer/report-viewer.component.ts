@@ -17,8 +17,13 @@ import {
 } from 'xt-components';
 import { reportDateBucket } from './date-bucket';
 
-type Row = Record<string, any>;
-type GroupRow = Row & { __groupKey?: string; __label?: string };
+type Row = Record<string, any> & {
+  __groupKey?: string;
+  __label?: string;
+  __groupHeader?: boolean;
+  __summary?: string;
+};
+type GroupRow = Row;
 type ChartKind = 'bar' | 'line' | 'scatter' | 'pie' | 'doughnut' | undefined;
 type Column = { field: string; label: string; format?: string };
 
@@ -93,6 +98,8 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
         section.sortBy ?? definition.sortBy,
         section.groupBy ?? definition.groupBy,
         section.limit ?? definition.limit,
+        (section.groupBy ?? definition.groupBy)?.headerRows === true &&
+          display.kind !== 'graph',
       );
       const resolved: ResolvedReportSection = {
         key: section.id ?? `${definition.id ?? 'report'}-section-${index}`,
@@ -196,6 +203,7 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     sortBy?: ReportSort[],
     groupBy?: ReportGroupBy,
     limit?: number,
+    groupHeaderRows = false,
   ): Row[] {
     let result = rows.filter((row) => sourceFilters.every((f) => this.matches(row, f)));
     result = result.filter((row) => filters.every((f) => this.matches(row, f)));
@@ -231,17 +239,27 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
       }
       const grouped: GroupRow[] = [];
       for (const [key, bucket] of groups.entries()) {
-        const out: GroupRow = {
-          [groupBy.field]: key,
+        const label = groupBy.label ?? key;
+        const header: GroupRow = {
+          [groupBy.field]: label,
           __groupKey: key,
-          __label: groupBy.label ?? key,
+          __label: label,
         };
+        const summary: string[] = [];
         for (const aggregate of groupBy.aggregates ?? []) {
           const value = this.aggregate(bucket, aggregate.field, aggregate.operation);
-          out[`${aggregate.operation}:${aggregate.field}`] = value;
-          out[aggregate.label ?? `${aggregate.operation} of ${aggregate.field}`] = value;
+          const colLabel = aggregate.label ?? `${aggregate.operation} of ${aggregate.field}`;
+          header[`${aggregate.operation}:${aggregate.field}`] = value;
+          header[colLabel] = value;
+          summary.push(`${colLabel}: ${value}`);
         }
-        grouped.push(out);
+        if (groupHeaderRows) {
+          header.__groupHeader = true;
+          header.__summary = summary.join(' · ');
+          grouped.push(header, ...bucket);
+        } else {
+          grouped.push(header);
+        }
       }
       result = grouped;
     }
@@ -324,8 +342,9 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   }
 
   private defaultColumns(rows: Row[]): Column[] {
-    if (rows.length === 0) return [];
-    return Object.keys(rows[0])
+    const sample = rows.find((row) => !row.__groupHeader);
+    if (sample == null) return [];
+    return Object.keys(sample)
       .filter((key) => !key.startsWith('__'))
       .slice(0, 8)
       .map((field) => ({ field, label: field }));

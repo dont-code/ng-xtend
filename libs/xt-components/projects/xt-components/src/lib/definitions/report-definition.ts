@@ -107,6 +107,12 @@ export interface ReportGroupBy<T = Record<string, unknown>> {
   show?: ReportGroupShow;
   /** Optional display label for the group. */
   label?: string;
+  /**
+   * For table/list displays, render each group as a bold header row (containing
+   * the group label and its aggregates) followed by the group's detail rows,
+   * instead of a single summary row per group.
+   */
+  headerRows?: boolean;
 }
 
 /**

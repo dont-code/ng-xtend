@@ -74,3 +74,20 @@
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid rgba(128, 128, 128, 0.3);
 }
+
+.xt-report__group-row {
+  font-weight: 700;
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.xt-report__group-summary {
+  margin-left: 0.75rem;
+  font-weight: 400;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.xt-report__detail-row td,
+.xt-report__detail-row li {
+  padding-left: 1.5rem;
+}

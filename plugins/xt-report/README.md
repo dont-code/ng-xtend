@@ -40,6 +40,8 @@ value types, so a report can be displayed through `xt-render`:
   `ReportDatePart.Year | Month | Week | Day` on date fields (UTC buckets:
   `2026`, `2026-03`, `2026-W12`, `2026-03-15`); groups replace the date field
   value with the bucket so tables and charts display it directly.
+- Group header rows: `groupBy.headerRows: true` renders each group in a bold
+  header row with its aggregate summary, followed by the group's detail rows.
 - Display: `list` (optional `titleField`), `table` (`columns`), and `graph`
   (`bar`, `line`, `pie`, `donut`, `area`, `scatter` via Chart.js).
 - Multiple tables/charts: either a single `display` or `sections[]`, where each

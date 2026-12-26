@@ -6,9 +6,10 @@ An ng-xtend plugin that renders `xt-components` `ReportDefinition` objects (from
 ## Open-source reporting library
 
 Graphs use the **OpenNG Optimus UI Chart** component (`@openng/optimus-ui/chart`,
-MIT license), which wraps **[Chart.js](https://www.chartjs.org/)** (MIT). It is
-already part of the ng-xtend plugin stack, so no additional charting dependency is
-needed. Tables and lists are rendered by the plugin itself, applying the
+MIT license), which wraps **[Chart.js](https://www.chartjs.org/)** (MIT). `chart.js`
+is declared as a dependency of this plugin and shared via native federation so the
+chart specifier resolves both in the demo and when the plugin is loaded remotely.
+Tables and lists are rendered by the plugin itself, applying the
 `xt-components` filter/sort/group/aggregate pipeline.
 
 ## Registration

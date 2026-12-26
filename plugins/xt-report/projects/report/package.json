@@ -17,6 +17,7 @@
     "xt-store": "^1.0.0",
     "rxjs": "^7.8.2",
     "@openng/optimus-ui": "^2.0.2",
+    "chart.js": "^4.4.9",
     "primeicons": "7.0.0"
   },
   "dependencies": {

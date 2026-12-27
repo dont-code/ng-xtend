@@ -366,10 +366,18 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     }
   }
 
-  /** Default accessible palette (Tableau 10-inspired) used when no colors are configured. */
+  /** Default soft pastel palette used when no colors are configured. */
   private static readonly DEFAULT_COLORS = [
-    '#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f',
-    '#edc949', '#af7aa1', '#ff9da7', '#9c755f', '#bab0ab',
+    '#93B5E1', // pastel blue
+    '#F4B8A4', // peach
+    '#A8D8B9', // mint
+    '#F5D89A', // butter
+    '#C5B4E3', // lavender
+    '#F2B6C6', // rose
+    '#9DD4D4', // aqua
+    '#F0CFA0', // apricot
+    '#B9CCA8', // sage
+    '#E3BABA', // blush
   ];
 
   private static readonly PIE_BORDER = '#ffffff';

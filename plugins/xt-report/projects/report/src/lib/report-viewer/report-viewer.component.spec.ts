@@ -49,13 +49,13 @@ describe('ReportViewerComponent group header rows', () => {
 });
 
 describe('ReportViewerComponent chart colors', () => {
-  it('uses the built-in palette by default', () => {
+  it('uses the built-in pastel palette by default', () => {
     const data = viewer.buildChartData(
       { kind: 'graph', type: 'bar', xField: 'category', yFields: [{ field: 'amount', label: 'Total' }] },
       [{ category: 'Hardware', amount: 165 }, { category: 'Services', amount: 500 }],
     );
-    expect(data.datasets[0].backgroundColor).toBe('#4e79a7');
-    expect(data.datasets[0].borderColor).toBe('#4e79a7');
+    expect(data.datasets[0].backgroundColor).toBe('#93B5E1');
+    expect(data.datasets[0].borderColor).toBe('#93B5E1');
   });
 
   it('applies configured chart palette and per-series color overrides', () => {

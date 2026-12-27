@@ -80,7 +80,7 @@ export class ReportTestComponent implements OnInit {
       source: { entity: 'sales' },
     };
     const chartType = this.selectedChartType();
-    const chartColors = ['#0ea5e9', '#f97316', '#10b981', '#e11d48', '#8b5cf6', '#14b8a6'];
+    const chartColors = ['#93B5E1', '#F4B8A4', '#A8D8B9', '#F5D89A', '#C5B4E3', '#9DD4D4'];
 
     if (kind === 'dashboard') {
       return {

@@ -1,7 +1,9 @@
 # xt-plugin-report
 
 An ng-xtend plugin that renders `xt-components` `ReportDefinition` objects (from `xt-components/src/lib/definitions`) as **lists**,
-**tables**, or **graphs** backed by the ng-xtend data store.
+**tables**, or **graphs** from raw data rows, plus a `'report'` workflow that
+resolves report configuration from the project configuration and retrieves rows
+from the ng-xtend data store.
 
 ## Open-source reporting library
 
@@ -21,17 +23,57 @@ import { registerReportPlugin } from 'xt-plugin-report';
 registerReportPlugin(resolverService);
 ```
 
-This registers `ReportViewerComponent` for the `report` and `report-definition`
-value types, so a report can be displayed through `xt-render`:
+This registers:
+
+- `ReportViewerComponent` for the `report` and `report-definition` value types,
+  so a report can be displayed through `xt-render` with raw rows supplied by the
+  caller (an array of rows, or an object with `report`/`rows` fields) in the
+  context value:
 
 ```html
 <xt-render valueType="report" displayMode="FULL_VIEW" [value]="reportDefinition" />
 ```
+  If you use `ReportViewerComponent` directly, pass `[reportInput]="reportDefinition"`
+  and `[rowsInput]="rows"`, or set the context value to the rows. The viewer has
+  no dependency on the store provider.
+- `ReportWorkflowComponent` for workflow type `'report'` (via `wfw-render`).
+  The workflow reads the `ReportDefinition` from the workflow config
+  (`config.report`, an inline definition or the name of a report in the
+  project configuration's `content.creation.reports` map, also exposed through
+  the `DC_PROJECT_CONFIGURATION` injection token), retrieves raw rows from the
+  configured store entity with `StoreSupport`, and hands those rows to
+  `ReportViewerComponent` through its context value field.
+
+Project configuration example:
+
+```json
+{
+  "content": {
+    "creation": {
+      "entities": [{ "name": "sales" }],
+      "workflows": {
+        "sales-report": { "entity": "sales", "workflow": "report", "report": "sales-report" }
+      },
+      "reports": {
+        "sales-report": {
+          "title": "Sales",
+          "source": { "entity": "sales" },
+          "display": { "kind": "table", "columns": [{ "field": "product" }] }
+        }
+      }
+    }
+  }
+}
+```
+
+Host applications expose their project configuration by providing
+`DC_PROJECT_CONFIGURATION` (a factory returning the current project's reports).
 
 ## Supported features
 
-- Data source: `ReportDefinition.source.entity` (and optional `source.store`) read
-  from `xt-store` via `StoreSupport`.
+- Data source: `ReportDefinition.source.entity` (and optional `source.store`)
+  queried by `ReportWorkflowComponent` via `StoreSupport` / `xt-store`; the
+  viewer itself only consumes raw rows.
 - Filtering: source filters + report filters (all `ReportFilterOperator` values).
 - Sorting: multi-field `report.sortBy` with ascending/descending direction.
 - Grouping & aggregation: `report.groupBy` with `Count`, `Sum`, `Average`,

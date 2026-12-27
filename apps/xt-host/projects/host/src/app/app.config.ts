@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import { ApplicationConfig, inject, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -9,6 +9,8 @@ import Aura from '@openng/optimus-ui-themes/aura';
 import { provideHttpClient } from '@angular/common/http';
 import { MessageService } from '@openng/optimus-ui/api';
 import { XtMessageHandler } from 'xt-components';
+import { DC_PROJECT_CONFIGURATION } from 'dc-workflow';
+import { ApplicationModelManagerService } from './application-model-manager/application-model-manager.service';
 import { ErrorHandlerService } from './error-handler/error-handler.service';
 
 const AppPreset = definePreset(Aura, {
@@ -135,6 +137,13 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(),
     MessageService,
-    { provide: XtMessageHandler, useClass: ErrorHandlerService }
+    { provide: XtMessageHandler, useClass: ErrorHandlerService },
+    {
+      provide: DC_PROJECT_CONFIGURATION,
+      useFactory: () => {
+        const modelManager = inject(ApplicationModelManagerService);
+        return () => modelManager.getProjectConfiguration();
+      },
+    },
   ]
 };

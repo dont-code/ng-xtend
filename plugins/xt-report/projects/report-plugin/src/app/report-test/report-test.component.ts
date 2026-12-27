@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, computed, effect, OnInit, inject, signal } from '@angular/core';
 import {
   ReportAggregateOperation,
   ReportDatePart,
@@ -8,10 +8,12 @@ import {
   XtRenderComponent,
   XtResolverService,
 } from 'xt-components';
+import { DcWorkflowModel, WfwRender } from 'dc-workflow';
 import { XtMemoryStoreProvider, XtStoreManagerService } from 'xt-store';
 import { DemoMoneyAmount } from './demo-money-amount.model';
 import { DemoMoneyAmountComponent } from './demo-money-amount.component';
 import { DemoMoneyAmountHandler } from './demo-money-amount-handler';
+import { DemoReportConfigService } from './demo-report-config.service';
 
 type Sale = {
   _id?: string;
@@ -44,19 +46,36 @@ type ReportKind = 'dashboard' | 'graph' | 'by-month' | 'list' | 'table' | 'group
 
 @Component({
   selector: 'app-report-test',
-  imports: [XtRenderComponent],
+  imports: [XtRenderComponent, WfwRender],
   templateUrl: './report-test.component.html',
   styleUrl: './report-test.component.css',
 })
 export class ReportTestComponent implements OnInit {
   protected readonly storeMgr = inject(XtStoreManagerService);
   protected readonly resolver = inject(XtResolverService);
+  protected readonly demoProjectConfig = inject(DemoReportConfigService);
 
   readonly chartTypes: ReportGraphType[] = ['bar', 'line', 'pie', 'donut', 'area', 'scatter'];
   readonly selectedChartType = signal<ReportGraphType>('bar');
   readonly selectedReport = signal<ReportKind>('dashboard');
+  readonly useWorkflow = signal(false);
 
   readonly report = signal<ReportDefinition<Sale>>(this.buildReport('dashboard'));
+
+  /** Report definition + raw rows passed through the xt-render context value. */
+  readonly directValue = computed(() => ({ report: this.report(), rows: SAMPLE_SALES }));
+
+  readonly workflowConfig = computed<DcWorkflowModel>(() => ({
+    entity: 'sales',
+    workflow: 'report',
+    report: 'sales-report',
+  }));
+
+  constructor() {
+    effect(() => {
+      this.demoProjectConfig.setReport('sales-report', this.report());
+    });
+  }
 
   ngOnInit(): void {
     // Register the demo plugin (component + type handler + type hierarchy) so
@@ -111,6 +130,10 @@ export class ReportTestComponent implements OnInit {
   useReport(kind: ReportKind): void {
     this.selectedReport.set(kind);
     this.report.set(this.buildReport(kind));
+  }
+
+  toggleWorkflow(): void {
+    this.useWorkflow.update((value) => !value);
   }
 
   private buildReport(kind: ReportKind): ReportDefinition<Sale> {

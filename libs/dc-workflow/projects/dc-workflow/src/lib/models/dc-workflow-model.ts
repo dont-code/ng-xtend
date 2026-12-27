@@ -1,12 +1,16 @@
+import { InjectionToken } from '@angular/core';
+import { ReportDefinition } from 'xt-components';
+
 /**
  * Workflow type name.
  *
  * `'list-detail'` and `'carousel'` are the built-in workflows provided by
- * `xt-plugin-workflow`. Any other string can be registered by a plugin through
+ * `xt-plugin-workflow`; `'report'` is provided by `xt-plugin-report`.
+ * Any other string can be registered by a plugin through
  * `XtResolverService.registerPlugin`, which is what makes custom workflows
  * resolvable by `wfw-render`.
  */
-export type DcWorkflowType = 'list-detail' | 'carousel' | (string & {});
+export type DcWorkflowType = 'list-detail' | 'carousel' | 'report' | (string & {});
 
 /**
  * Core configuration model for dc-workflow components.
@@ -16,7 +20,7 @@ export type DcWorkflowType = 'list-detail' | 'carousel' | (string & {});
 export type DcWorkflowModel = {
   /** Entity name to manage (resolved via XtResolverService) */
   entity: string,
-  /** Workflow display type: 'list-detail' for tabbed list/edit, 'carousel' for card-based navigation */
+  /** Workflow display type: 'list-detail', 'carousel', 'report' or a plugin-provided type */
   workflow: DcWorkflowType,
   /** Data configuration including sorting rules */
   data?: {
@@ -26,8 +30,30 @@ export type DcWorkflowModel = {
   /** Display filtering rules applied to fetched entities */
   display?: DcWorkflowDisplayModel,
   /** Automatic selection rules for pre-selecting an entity */
-  selection?: DcWorkflowSelectionModel
+  selection?: DcWorkflowSelectionModel,
+  /**
+   * Report configuration for `workflow: 'report'`.
+   * Either an inline `ReportDefinition` or the name of a report in the
+   * project configuration's `content.creation.reports` map.
+   */
+  report?: ReportDefinition<any> | string
 }
+
+/** Project-level configuration exposed to workflow plugins by the host application. */
+export type DcProjectConfiguration = {
+  /** Named report definitions declared by the project configuration. */
+  reports?: { [key: string]: ReportDefinition<any> }
+}
+
+/**
+ * Injection token through which a host application exposes its project
+ * configuration to workflows (e.g. so the report workflow can resolve a report
+ * definition by name). The value is a function returning the current project
+ * configuration, allowing it to change when another project is loaded.
+ */
+export const DC_PROJECT_CONFIGURATION = new InjectionToken<() => DcProjectConfiguration | undefined>(
+  'DC_PROJECT_CONFIGURATION'
+);
 
 /** Sort configuration map: each key is a field name or metadata type mapped to a sort direction */
 export type DcWorkflowSortModel = {

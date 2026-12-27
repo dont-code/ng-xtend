@@ -7,6 +7,9 @@
   <button type="button" (click)="useReport('list')">List</button>
   <button type="button" (click)="useReport('table')">Table</button>
   <button type="button" (click)="useReport('grouped-table')">Table with group headers</button>
+  <button type="button" [class.chart-type-active]="useWorkflow()" (click)="toggleWorkflow()">
+    {{ useWorkflow() ? 'Direct viewer' : 'Report workflow (project config)' }}
+  </button>
 </div>
 
 <div class="flex flex-wrap items-center gap-2 my-4">
@@ -20,4 +23,8 @@
   }
 </div>
 
-<xt-render [valueType]="'report'" displayMode="FULL_VIEW" [value]="report()"></xt-render>
+@if (useWorkflow()) {
+  <wfw-render [workflowConfig]="workflowConfig()"></wfw-render>
+} @else {
+  <xt-render [valueType]="'report'" displayMode="FULL_VIEW" [value]="directValue()"></xt-render>
+}

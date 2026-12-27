@@ -30,6 +30,7 @@
     "xt-components": "workspace:^",
     "xt-type": "workspace:^",
     "xt-store": "workspace:^",
+    "dc-workflow": "workspace:^",
     "rxjs": "^7.8.2",
     "@openng/optimus-ui": "2.0.2",
     "chart.js": "^4.4.9",

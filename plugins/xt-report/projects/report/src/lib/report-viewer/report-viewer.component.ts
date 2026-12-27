@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { firstValueFrom } from 'rxjs';
 import { UIChart } from '@openng/optimus-ui/chart';
 import {
   ReportAggregateOperation,
@@ -12,7 +11,6 @@ import {
   ReportSection,
   ReportSort,
   ReportSortDirection,
-  StoreSupport,
   XtBaseContext,
   XtContext,
   XtRenderSubComponent,
@@ -52,17 +50,18 @@ export interface ResolvedReportSection {
 }
 
 /**
- * Displays a ReportDefinition (one or more lists, tables or charts) against the
- * ng-xtend data store.
+ * Displays a ReportDefinition (one or more lists, tables or charts) from raw
+ * rows supplied by the caller (typically via the context value field).
  *
- * The ReportDefinition is provided as the component's display value (or as the
- * `reportInput` signal). Rows are loaded once from the configured store entity;
- * each section then applies its own filters, sorting, grouping and aggregation
- * before rendering.
+ * The report definition is provided through `reportInput` or by the context
+ * value itself; raw rows are read from the context value (an array of rows, or
+ * an object with a `rows` array). This component has no dependency on the data
+ * store — retrieving data from the store is the responsibility of the
+ * `ReportWorkflowComponent` or the host application.
  *
- * Graphs are rendered with the OpenNG Optimus UI Chart component (MIT), which
- * is based on Chart.js — the open-source charting library already used across
- * ng-xtend plugins.
+ * Each section applies its own filters, sorting, grouping and aggregation
+ * before rendering. Graphs are rendered with the OpenNG Optimus UI Chart
+ * component (MIT), which is based on Chart.js.
  */
 @Component({
   selector: 'xt-report-viewer',
@@ -71,18 +70,45 @@ export interface ResolvedReportSection {
   styleUrl: './report-viewer.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | any> {
+export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | Row[] | any> {
   /** Optional report definition passed directly as a component input. */
-  reportInput = signal<ReportDefinition | undefined>(undefined);
+  reportInput = input<ReportDefinition | undefined>(undefined);
 
-  /** Raw rows loaded from the store (before per-section preparation). */
-  rawRows = signal<Row[]>([]);
-  loading = signal(false);
-  error = signal<string | undefined>(undefined);
+  /** Optional raw rows passed directly (takes precedence over context value). */
+  rowsInput = input<Row[] | undefined>(undefined);
+
+  private readonly contextValue = computed<unknown>(() => {
+    const ctx = this.context();
+    if (ctx == null) return undefined;
+    try {
+      return ctx.value();
+    } catch {
+      return undefined;
+    }
+  });
+
+  /** Raw rows received from the context value field (before per-section preparation). */
+  readonly rawRows = computed<Row[]>(() => {
+    const rows = this.rowsInput();
+    if (rows != null) return rows;
+    const value = this.contextValue();
+    if (Array.isArray(value)) return value as Row[];
+    if (value != null && typeof value === 'object' && Array.isArray((value as any).rows)) {
+      return (value as any).rows as Row[];
+    }
+    return [];
+  });
 
   private readonly report = computed<ReportDefinition | undefined>(() => {
-    const value = this.reportInput() ?? this.context()?.displayValue();
-    return this.isReportDefinition(value) ? value : undefined;
+    const input = this.reportInput();
+    if (input != null) return input;
+    const value = this.contextValue();
+    if (this.isReportDefinition(value)) return value;
+    if (value != null && typeof value === 'object') {
+      const nested = (value as any).report ?? (value as any).definition;
+      if (this.isReportDefinition(nested)) return nested;
+    }
+    return undefined;
   });
 
   readonly title = computed(() => this.report()?.title ?? '');
@@ -138,19 +164,6 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   /** Convenience accessor for the first section's prepared rows. */
   readonly rows = computed<Row[]>(() => this.sections()[0]?.rows ?? []);
 
-  constructor() {
-    super();
-    effect(() => {
-      const definition = this.report();
-      void this.loadRows(definition);
-    });
-  }
-
-  /** Allows callers to override the loaded data (useful for testing / static reports). */
-  setRows(rows: Row[]): void {
-    this.rawRows.set(rows);
-  }
-
   private isReportDefinition(value: unknown): value is ReportDefinition {
     if (value == null || typeof value !== 'object') return false;
     const candidate = value as any;
@@ -159,59 +172,6 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
       (candidate.display?.kind != null ||
         (Array.isArray(candidate.sections) && candidate.sections.length > 0))
     );
-  }
-
-  private async loadRows(definition?: ReportDefinition): Promise<void> {
-    if (definition == null) {
-      this.rawRows.set([]);
-      return;
-    }
-    if (!StoreSupport.isStoreManagerAvailable()) {
-      this.error.set('No data store manager is available.');
-      this.rawRows.set([]);
-      return;
-    }
-
-    this.loading.set(true);
-    this.error.set(undefined);
-    try {
-      const manager = StoreSupport.getStoreManager();
-      const provider = definition.source.store
-        ? manager.getProviderSafe(definition.source.store)
-        : manager.getDefaultProviderSafe();
-      const criteria = [...(definition.source.filters ?? []), ...(definition.filters ?? [])]
-        // Complex values are compared by their type handler locally, not by store criteria.
-        .filter((filter) => this.toStoreOperator(filter) != null && !isComplexValue(filter.value))
-        .map((filter) =>
-          StoreSupport.newStoreCriteria(
-            filter.field as never,
-            filter.value,
-            this.toStoreOperator(filter)!,
-          ),
-        );
-      const loaded = await firstValueFrom(
-        provider.searchEntities(definition.source.entity, ...criteria),
-      );
-      this.rawRows.set((loaded ?? []) as Row[]);
-    } catch (err) {
-      this.error.set(err instanceof Error ? err.message : String(err));
-      this.rawRows.set([]);
-    } finally {
-      this.loading.set(false);
-    }
-  }
-
-  /** Only operators supported by StoreSupport are pushed down to the store query. */
-  private toStoreOperator(filter: ReportFilter): '=' | '<' | '<=' | undefined {
-    const operator = filter.operator ?? '=';
-    switch (operator) {
-      case '=':
-      case '<':
-      case '<=':
-        return operator;
-      default:
-        return undefined;
-    }
   }
 
   private fieldType(field: string, sourceType?: string, explicit?: string): string | undefined {

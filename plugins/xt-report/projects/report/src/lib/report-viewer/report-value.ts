@@ -11,28 +11,38 @@ export function isComplexValue(value: unknown): value is Record<string, any> {
 }
 
 /**
- * Resolves the xt-type handler for a value.
+ * Resolves the xt-type name for a value.
  *
  * Uses the explicitly configured type name when given; otherwise discovers a
- * registered complex-type handler able to calculate a number from the value
+ * registered complex type whose handler can calculate a number from the value
  * via `AbstractTypeHandler.numberToCalculate()`.
  */
-export function typeHandlerFor(
-  value: unknown,
-  typeName?: string,
-): XtTypeHandler<any> | undefined {
+export function resolvedTypeName(value: unknown, typeName?: string): string | undefined {
   const manager = xtTypeManager() as XtTypeHierarchyResolver;
-  if (typeName != null) {
-    const handler = manager.findTypeHandler(typeName)?.handler;
-    if (handler != null) return handler;
+  if (typeName != null && manager.findTypeHandler(typeName)?.handler != null) {
+    return typeName;
   }
   if (!isComplexValue(value)) return undefined;
   for (const hierarchy of manager.types.values()) {
     const handler = hierarchy.handler;
     if (handler == null) continue;
-    if (isFiniteNumber(handler.numberToCalculate(value))) return handler;
+    if (isFiniteNumber(handler.numberToCalculate(value))) return hierarchy.type;
   }
   return undefined;
+}
+
+/**
+ * Resolves the xt-type handler for a value.
+ *
+ * Uses the explicitly configured type name when given; otherwise discovers a
+ * registered complex-type handler able to calculate a number from the value.
+ */
+export function typeHandlerFor(
+  value: unknown,
+  typeName?: string,
+): XtTypeHandler<any> | undefined {
+  const name = resolvedTypeName(value, typeName);
+  return name != null ? xtTypeManager().findTypeHandler(name)?.handler : undefined;
 }
 
 /**

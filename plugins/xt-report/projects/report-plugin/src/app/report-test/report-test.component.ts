@@ -9,51 +9,20 @@ import {
   XtResolverService,
 } from 'xt-components';
 import { XtMemoryStoreProvider, XtStoreManagerService } from 'xt-store';
-import { AbstractTypeHandler, SpecialFields, xtTypeManager } from 'xt-type';
-
-type MoneyAmount = { amount: number; currency: string };
+import { DemoMoneyAmount } from './demo-money-amount.model';
+import { DemoMoneyAmountComponent } from './demo-money-amount.component';
+import { DemoMoneyAmountHandler } from './demo-money-amount-handler';
 
 type Sale = {
   _id?: string;
   product: string;
   category: string;
-  amount: MoneyAmount;
+  amount: DemoMoneyAmount;
   region: string;
   date: string;
 };
 
-/** Mirrors MoneyAmountHandler for this standalone demo. */
-class DemoMoneyAmountHandler extends AbstractTypeHandler<MoneyAmount> {
-  constructor() {
-    super(new SpecialFields<MoneyAmount>().setNumericValueField('amount'));
-  }
-  override createNew(): MoneyAmount {
-    return { amount: 0, currency: 'EUR' };
-  }
-  override numberToCalculate(value: MoneyAmount): number | undefined {
-    return value?.amount;
-  }
-  override stringToDisplay(value: MoneyAmount): string {
-    return `${value?.amount} ${value?.currency}`;
-  }
-}
-
-xtTypeManager().addRootType(
-  'demo-money-amount',
-  { numericField: 'amount', children: { amount: 'number', currency: 'string' } },
-  new DemoMoneyAmountHandler(),
-);
-xtTypeManager().addRootType('sales', {
-  children: {
-    product: 'string',
-    category: 'string',
-    amount: 'demo-money-amount',
-    region: 'string',
-    date: 'date',
-  },
-});
-
-const money = (amount: number, currency = 'EUR'): MoneyAmount => ({ amount, currency });
+const money = (amount: number, currency = 'EUR'): DemoMoneyAmount => ({ amount, currency });
 
 const SAMPLE_SALES: Sale[] = [
   { _id: '1', product: 'Keyboard', category: 'Hardware', amount: money(120), region: 'EU', date: '2026-01-12' },
@@ -90,6 +59,40 @@ export class ReportTestComponent implements OnInit {
   readonly report = signal<ReportDefinition<Sale>>(this.buildReport('dashboard'));
 
   ngOnInit(): void {
+    // Register the demo plugin (component + type handler + type hierarchy) so
+    // xt-render-sub can display money amounts in tables and lists.
+    this.resolver.registerPlugin({
+      name: 'Demo Reporting Plugin',
+      components: [
+        {
+          componentName: 'DemoMoneyAmount',
+          componentClass: DemoMoneyAmountComponent,
+          typesHandled: ['demo-money-amount'],
+        },
+      ],
+      types: {
+        'demo-money-amount': {
+          numericField: 'amount',
+          children: { amount: 'number', currency: 'string' },
+        },
+        sales: {
+          children: {
+            product: 'string',
+            category: 'string',
+            amount: 'demo-money-amount',
+            region: 'string',
+            date: 'date',
+          },
+        },
+      },
+      typeHandlers: [
+        {
+          typesHandled: ['demo-money-amount'],
+          handlerClass: DemoMoneyAmountHandler,
+        },
+      ],
+    });
+
     const provider = new XtMemoryStoreProvider<any>();
     // Register the provider and seed data synchronously before child report
     // components run their effects (StoreSupport reads the global manager).

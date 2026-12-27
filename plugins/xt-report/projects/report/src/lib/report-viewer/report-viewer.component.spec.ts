@@ -8,7 +8,7 @@ class TestMoneyAmountHandler extends AbstractTypeHandler<any> {
   constructor() {
     super(new SpecialFields<any>().setNumericValueField('amount'));
   }
-  createNew(): any {
+  override createNew(): any {
     return { amount: 0, currency: 'EUR' };
   }
   override numberToCalculate(value: any): number | undefined {
@@ -181,6 +181,16 @@ describe('ReportViewerComponent complex xt-type values', () => {
       [{ field: 'amount', direction: ReportSortDirection.Descending }],
     );
     expect(filtered.map((row: any) => row.product)).toEqual(['Training', 'Keyboard']);
+  });
+
+  it('builds an xt-render-sub context with the resolved type for complex cells', () => {
+    const value = money(120);
+    const ctx = viewer.cellContext(value);
+    expect(ctx?.valueType).toBe('test-money-amount');
+    expect(ctx?.displayValue()).toEqual(value);
+    expect(ctx?.displayMode).toBe('INLINE_VIEW');
+    expect(viewer.cellContext(120)).toBeUndefined();
+    expect(viewer.cellContext(value, 'test-money-amount')?.valueType).toBe('test-money-amount');
   });
 
   it('plots complex values via their numeric calculation', () => {

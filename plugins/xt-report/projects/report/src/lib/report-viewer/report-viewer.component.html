@@ -41,15 +41,35 @@
                 } @else {
                   <li class="xt-report__detail-row">
                     @if (section.listTitleField; as titleField) {
-                      <strong>{{ displayCellValue(row[titleField], section.listTitleType) }}</strong>
+                      <strong>
+                        @if (cellContext(row[titleField], section.listTitleType); as ctx) {
+                          <xt-render-sub [context]="ctx" />
+                        } @else {
+                          {{ row[titleField] }}
+                        }
+                      </strong>
                       @for (col of section.columns; track col.field) {
                         @if (col.field !== titleField) {
-                          <span class="xt-report__list-item-field">{{ col.label }}: {{ displayCellValue(row[col.field], col.type) }}</span>
+                          <span class="xt-report__list-item-field">
+                            {{ col.label }}:
+                            @if (cellContext(row[col.field], col.type); as ctx) {
+                              <xt-render-sub [context]="ctx" />
+                            } @else {
+                              {{ row[col.field] }}
+                            }
+                          </span>
                         }
                       }
                     } @else {
                       @for (col of section.columns; track col.field) {
-                        <span>{{ col.label }}: {{ displayCellValue(row[col.field], col.type) }}</span>
+                        <span>
+                          {{ col.label }}:
+                          @if (cellContext(row[col.field], col.type); as ctx) {
+                            <xt-render-sub [context]="ctx" />
+                          } @else {
+                            {{ row[col.field] }}
+                          }
+                        </span>
                       }
                     }
                   </li>
@@ -79,7 +99,13 @@
                   } @else {
                     <tr class="xt-report__detail-row">
                       @for (col of section.columns; track col.field) {
-                        <td>{{ displayCellValue(row[col.field], col.type) }}</td>
+                        <td>
+                          @if (cellContext(row[col.field], col.type); as ctx) {
+                            <xt-render-sub [context]="ctx" />
+                          } @else {
+                            {{ row[col.field] }}
+                          }
+                        </td>
                       }
                     </tr>
                   }

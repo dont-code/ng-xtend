@@ -12,7 +12,7 @@ class MoneyAmountHandler extends AbstractTypeHandler<any> {
   constructor() {
     super(new SpecialFields<any>().setNumericValueField('amount'));
   }
-  createNew(): any {
+  override createNew(): any {
     return { amount: 0, currency: 'EUR' };
   }
   override numberToCalculate(value: any): number | undefined {

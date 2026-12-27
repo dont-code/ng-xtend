@@ -13,6 +13,9 @@ import {
   ReportSort,
   ReportSortDirection,
   StoreSupport,
+  XtBaseContext,
+  XtContext,
+  XtRenderSubComponent,
   XtSimpleComponent,
 } from 'xt-components';
 import { reportDateBucket } from './date-bucket';
@@ -21,6 +24,7 @@ import {
   fieldTypeName,
   isComplexValue,
   numberForCalculation,
+  resolvedTypeName,
 } from './report-value';
 
 type Row = Record<string, any> & {
@@ -62,7 +66,7 @@ export interface ResolvedReportSection {
  */
 @Component({
   selector: 'xt-report-viewer',
-  imports: [CommonModule, UIChart],
+  imports: [CommonModule, UIChart, XtRenderSubComponent],
   templateUrl: './report-viewer.component.html',
   styleUrl: './report-viewer.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -217,6 +221,19 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   /** Renders complex xt-type values using their type handler's display string. */
   displayCellValue(value: unknown, type?: string): unknown {
     return displayForReport(value, type);
+  }
+
+  /**
+   * Builds a display context for complex cell values so `<xt-render-sub>` can
+   * delegate their presentation to any plugin-registered component.
+   * Returns undefined for primitive values, which are interpolated directly.
+   */
+  cellContext(value: unknown, type?: string): XtContext<any> | undefined {
+    if (!isComplexValue(value)) return undefined;
+    const valueType = resolvedTypeName(value, type);
+    const context = new XtBaseContext<any>('INLINE_VIEW');
+    context.setDisplayValue(value, valueType);
+    return context;
   }
 
   private prepareRows(

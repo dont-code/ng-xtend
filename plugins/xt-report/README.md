@@ -54,13 +54,21 @@ value types, so a report can be displayed through `xt-render`:
 - Complex types from `xt-type`: fields holding complex values (e.g.
   `money-amount` objects `{ amount, currency }`) are sorted, grouped, filtered,
   aggregated and charted using the registered type handler's
-  `AbstractTypeHandler.numberToCalculate()` value, and displayed in tables/lists
-  via `stringToDisplay()`. Configure `source.type` (the entity's xt-type name)
-  to resolve field types from the type hierarchy, or set `type` on an individual
-  `ReportField`, `ReportAggregate`, `ReportSort`, `ReportGroupBy`, `ReportFilter`,
-  `ReportGraphValue` or `ReportGraphDisplay.xFieldType`. When no type is given,
-  the handler is discovered from values via `xtTypeManager()`. For example,
+  `AbstractTypeHandler.numberToCalculate()` value. Configure `source.type` (the
+  entity's xt-type name) to resolve field types from the type hierarchy, or set
+  `type` on an individual `ReportField`, `ReportAggregate`, `ReportSort`,
+  `ReportGroupBy`, `ReportFilter`, `ReportGraphValue` or
+  `ReportGraphDisplay.xFieldType`. When no type is given, the handler is
+  discovered from values via `xtTypeManager()`. For example,
   `MoneyAmountHandler` implements `numberToCalculate()` returning `value.amount`.
+- Plugin-extensible display of complex values: table and list cells render
+  complex values with `<xt-render-sub [context]="..." />` using an `INLINE_VIEW`
+  `XtContext` whose `valueType` is resolved from the field/value type, so any
+  plugin-registered component handles their presentation. Graph labels and
+  group headers use the same plugin's `XtTypeHandler.stringToDisplay()` (Chart.js
+  draws to canvas and cannot host Angular components). The tester app registers
+  a `demo-money-amount` plugin (`DemoMoneyAmountComponent` +
+  `DemoMoneyAmountHandler`) to demonstrate this.
 
 ## Tester app
 

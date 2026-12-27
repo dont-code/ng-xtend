@@ -80,6 +80,7 @@ export class ReportTestComponent implements OnInit {
       source: { entity: 'sales' },
     };
     const chartType = this.selectedChartType();
+    const chartColors = ['#0ea5e9', '#f97316', '#10b981', '#e11d48', '#8b5cf6', '#14b8a6'];
 
     if (kind === 'dashboard') {
       return {
@@ -103,6 +104,7 @@ export class ReportTestComponent implements OnInit {
               yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
               xLabel: 'Category',
               yLabel: 'Amount',
+              colors: chartColors,
             },
           },
           {
@@ -124,6 +126,7 @@ export class ReportTestComponent implements OnInit {
               yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
               xLabel: 'Month',
               yLabel: 'Amount',
+              colors: chartColors,
             },
           },
           {
@@ -156,6 +159,7 @@ export class ReportTestComponent implements OnInit {
           yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
           xLabel: 'Category',
           yLabel: 'Amount',
+          colors: chartColors,
         },
       };
     }
@@ -182,6 +186,7 @@ export class ReportTestComponent implements OnInit {
           yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
           xLabel: 'Month',
           yLabel: 'Amount',
+          colors: chartColors,
         },
       };
     }

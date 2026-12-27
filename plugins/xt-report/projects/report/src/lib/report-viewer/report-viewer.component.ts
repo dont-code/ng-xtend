@@ -366,6 +366,28 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     }
   }
 
+  /** Default accessible palette (Tableau 10-inspired) used when no colors are configured. */
+  private static readonly DEFAULT_COLORS = [
+    '#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f',
+    '#edc949', '#af7aa1', '#ff9da7', '#9c755f', '#bab0ab',
+  ];
+
+  private static readonly PIE_BORDER = '#ffffff';
+
+  private colorAt(palette: string[], index: number): string {
+    return palette[index % palette.length];
+  }
+
+  private toRgba(color: string, alpha: number): string {
+    const m = /^#?([0-9a-f]{6})$/i.exec(color);
+    if (m == null) return color;
+    const hex = m[1];
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
   private buildChartOptions(display: ReportGraphDisplay): Record<string, unknown> {
     const isPie = display.type === 'pie' || display.type === 'donut';
     return {
@@ -387,23 +409,34 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   private buildChartData(display: ReportGraphDisplay, rows: Row[]) {
     const labels = rows.map((row) => String(row[display.xField] ?? ''));
     const isPie = display.type === 'pie' || display.type === 'donut';
+    const palette = display.colors?.length
+      ? display.colors
+      : ReportViewerComponent.DEFAULT_COLORS;
     const datasets = display.yFields.map((y, index) => {
       const data = rows.map((row) =>
         y.aggregate != null
           ? Number(row[`${y.aggregate}:${y.field}`] ?? row[y.field] ?? 0)
           : Number(row[y.field] ?? 0),
       );
+      const seriesColor = y.color ?? this.colorAt(palette, index);
+      const sliceColors = isPie
+        ? y.colors?.length
+          ? labels.map((_, i) => this.colorAt(y.colors!, i))
+          : labels.map((_, i) => this.colorAt(palette, i))
+        : undefined;
       return {
         label: y.label ?? y.field,
         data,
         backgroundColor: isPie
-          ? labels.map((_, i) => `hsl(${(i * 360) / Math.max(labels.length, 1)}, 70%, 55%)`)
-          : `hsl(${(index * 360) / Math.max(display.yFields.length, 1)}, 70%, 55%)`,
-        borderColor: isPie
-          ? '#ffffff'
-          : `hsl(${(index * 360) / Math.max(display.yFields.length, 1)}, 70%, 40%)`,
-        borderWidth: 1,
+          ? sliceColors
+          : display.type === 'area'
+            ? this.toRgba(seriesColor, 0.35)
+            : seriesColor,
+        borderColor: isPie ? ReportViewerComponent.PIE_BORDER : seriesColor,
+        pointBackgroundColor: isPie ? undefined : seriesColor,
+        borderWidth: isPie ? 2 : 2,
         fill: display.type === 'area',
+        tension: display.type === 'line' || display.type === 'area' ? 0.25 : undefined,
       };
     });
     return { labels, datasets };

@@ -167,6 +167,13 @@ export interface ReportGraphValue<T = Record<string, unknown>> {
   aggregate?: ReportAggregateOperation;
   /** Display label for this series. */
   label?: string;
+  /**
+   * Color for this series (CSS color). For pie/donut charts, use `colors` to
+   * provide one color per slice; for other charts this colors the series.
+   */
+  color?: string;
+  /** Per-point/slice colors for this series (overrides `color` and chart `colors`). */
+  colors?: string[];
 }
 
 /**
@@ -185,6 +192,12 @@ export interface ReportGraphDisplay<T = Record<string, unknown>> {
   /** Optional axis/title labels. */
   xLabel?: string;
   yLabel?: string;
+  /**
+   * Optional color palette for the chart (CSS colors). For pie/donut charts
+   * these are slice colors; for other charts they are used as series colors.
+   * When omitted, a built-in accessible palette is used.
+   */
+  colors?: string[];
 }
 
 /**

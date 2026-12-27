@@ -47,3 +47,57 @@ describe('ReportViewerComponent group header rows', () => {
     expect(result[0].Total).toBe(165);
   });
 });
+
+describe('ReportViewerComponent chart colors', () => {
+  it('uses the built-in palette by default', () => {
+    const data = viewer.buildChartData(
+      { kind: 'graph', type: 'bar', xField: 'category', yFields: [{ field: 'amount', label: 'Total' }] },
+      [{ category: 'Hardware', amount: 165 }, { category: 'Services', amount: 500 }],
+    );
+    expect(data.datasets[0].backgroundColor).toBe('#4e79a7');
+    expect(data.datasets[0].borderColor).toBe('#4e79a7');
+  });
+
+  it('applies configured chart palette and per-series color overrides', () => {
+    const data = viewer.buildChartData(
+      {
+        kind: 'graph',
+        type: 'line',
+        xField: 'date',
+        colors: ['#111111', '#222222'],
+        yFields: [
+          { field: 'amount', label: 'Total' },
+          { field: 'count', label: 'Count', color: '#ff0000' },
+        ],
+      },
+      [{ date: '2026-01', amount: 100, count: 2 }],
+    );
+    expect(data.datasets[0].borderColor).toBe('#111111');
+    expect(data.datasets[1].borderColor).toBe('#ff0000');
+  });
+
+  it('uses palette per slice for pie charts and honors explicit slice colors', () => {
+    const data = viewer.buildChartData(
+      {
+        kind: 'graph',
+        type: 'pie',
+        xField: 'category',
+        colors: ['#aa0000', '#00aa00', '#0000aa'],
+        yFields: [{ field: 'amount', label: 'Total' }],
+      },
+      [{ category: 'A', amount: 1 }, { category: 'B', amount: 2 }, { category: 'C', amount: 3 }],
+    );
+    expect(data.datasets[0].backgroundColor).toEqual(['#aa0000', '#00aa00', '#0000aa']);
+
+    const custom = viewer.buildChartData(
+      {
+        kind: 'graph',
+        type: 'pie',
+        xField: 'category',
+        yFields: [{ field: 'amount', label: 'Total', colors: ['#123456', '#654321'] }],
+      },
+      [{ category: 'A', amount: 1 }, { category: 'B', amount: 2 }, { category: 'C', amount: 3 }],
+    );
+    expect(custom.datasets[0].backgroundColor).toEqual(['#123456', '#654321', '#123456']);
+  });
+});

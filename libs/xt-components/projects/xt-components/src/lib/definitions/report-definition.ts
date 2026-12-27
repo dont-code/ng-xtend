@@ -33,6 +33,8 @@ export interface ReportSort<T = Record<string, unknown>> {
   direction?: ReportSortDirection;
   /** When `field` holds dates, sort by this date part instead of the full value. */
   datePart?: ReportDatePart;
+  /** Optional xt-type name of `field` (for complex types such as `money-amount`). */
+  type?: string;
 }
 
 /**
@@ -59,6 +61,8 @@ export interface ReportFilter<T = Record<string, unknown>> {
   operator?: ReportFilterOperator;
   /** Value to compare against (or values for 'in' / 'between'). */
   value: unknown;
+  /** Optional xt-type name of `field` (for complex types such as `money-amount`). */
+  type?: string;
 }
 
 /**
@@ -82,6 +86,8 @@ export interface ReportAggregate<T = Record<string, unknown>> {
   operation: ReportAggregateOperation;
   /** Optional display label for the aggregated value. */
   label?: string;
+  /** Optional xt-type name of `field` (for complex types such as `money-amount`). */
+  type?: string;
 }
 
 /**
@@ -101,6 +107,11 @@ export interface ReportGroupBy<T = Record<string, unknown>> {
   field: keyof T & string;
   /** When `field` holds dates, group rows by this date part (year/month/week/day). */
   datePart?: ReportDatePart;
+  /**
+   * Optional xt-type name of `field`. Complex types are grouped using their
+   * `AbstractTypeHandler.numberToCalculate()` numeric value.
+   */
+  type?: string;
   /** Aggregates to compute per group. */
   aggregates?: ReportAggregate<T>[];
   /** Which group(s) to display. Defaults to All. */
@@ -135,6 +146,8 @@ export interface ReportField<T = Record<string, unknown>> {
   label?: string;
   /** Optional formatting hint (e.g. 'currency', 'date', 'percent', or a custom id). */
   format?: string;
+  /** Optional xt-type name of `field` (for complex types such as `money-amount`). */
+  type?: string;
 }
 
 /**
@@ -165,6 +178,8 @@ export interface ReportGraphValue<T = Record<string, unknown>> {
   field: keyof T & string;
   /** Aggregation to apply (useful when grouped). Defaults to Sum when grouped. */
   aggregate?: ReportAggregateOperation;
+  /** Optional xt-type name of `field` (for complex types such as `money-amount`). */
+  type?: string;
   /** Display label for this series. */
   label?: string;
   /**
@@ -185,6 +200,8 @@ export interface ReportGraphDisplay<T = Record<string, unknown>> {
   type: ReportGraphType;
   /** Field used for the x axis / categories / slices. */
   xField: keyof T & string;
+  /** Optional xt-type name of `xField` (for complex types). */
+  xFieldType?: string;
   /** Value(s) plotted on the y axis / as slice values. */
   yFields: ReportGraphValue<T>[];
   /** Optional field used to split data into series. */
@@ -214,6 +231,8 @@ export type ReportDisplay<T = Record<string, unknown>> =
 export interface ReportSource<T = Record<string, unknown>> {
   /** Entity / collection name in the data store. */
   entity: string;
+  /** Optional xt-type name of the entity, used to resolve field types. */
+  type?: string;
   /** Optional store/provider name when multiple stores are in use. */
   store?: string;
   /** Base filters always applied when querying this source. */

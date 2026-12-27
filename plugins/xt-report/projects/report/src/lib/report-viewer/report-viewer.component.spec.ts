@@ -1,7 +1,29 @@
 import '@angular/compiler';
 import { describe, expect, it } from 'vitest';
+import { AbstractTypeHandler, SpecialFields, xtTypeManager } from 'xt-type';
 import { ReportAggregateOperation, ReportGroupBy, ReportSortDirection } from 'xt-components';
 import { ReportViewerComponent } from './report-viewer.component';
+
+class TestMoneyAmountHandler extends AbstractTypeHandler<any> {
+  constructor() {
+    super(new SpecialFields<any>().setNumericValueField('amount'));
+  }
+  createNew(): any {
+    return { amount: 0, currency: 'EUR' };
+  }
+  override numberToCalculate(value: any): number | undefined {
+    return value?.amount;
+  }
+  override stringToDisplay(value: any): string {
+    return `${value?.amount} ${value?.currency}`;
+  }
+}
+
+xtTypeManager().addRootType(
+  'test-money-amount',
+  { numericField: 'amount', children: { amount: 'number', currency: 'string' } },
+  new TestMoneyAmountHandler(),
+);
 
 const viewer = Object.create(ReportViewerComponent.prototype) as any;
 
@@ -99,5 +121,81 @@ describe('ReportViewerComponent chart colors', () => {
       [{ category: 'A', amount: 1 }, { category: 'B', amount: 2 }, { category: 'C', amount: 3 }],
     );
     expect(custom.datasets[0].backgroundColor).toEqual(['#123456', '#654321', '#123456']);
+  });
+});
+
+describe('ReportViewerComponent complex xt-type values', () => {
+  const money = (amount: number, currency = 'EUR') => ({ amount, currency });
+  const COMPLEX_ROWS = [
+    { product: 'Keyboard', category: 'Hardware', amount: money(120) },
+    { product: 'Mouse', category: 'Hardware', amount: money(45) },
+    { product: 'Training', category: 'Services', amount: money(500) },
+  ];
+
+  it('groups complex values by AbstractTypeHandler.numberToCalculate', () => {
+    const groupBy: ReportGroupBy = {
+      field: 'amount',
+      aggregates: [
+        { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+        { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
+      ],
+    };
+    const result = viewer.prepareRows(
+      COMPLEX_ROWS,
+      [],
+      [],
+      [{ field: 'amount', direction: ReportSortDirection.Ascending }],
+      groupBy,
+    );
+    expect(result).toHaveLength(3);
+    expect(result.map((row: any) => row.__groupKey)).toEqual(['45', '120', '500']);
+    expect(result.map((row: any) => row.__label)).toEqual(['45 EUR', '120 EUR', '500 EUR']);
+    expect(result[0].Total).toBe(45);
+    expect(result[2].Total).toBe(500);
+  });
+
+  it('aggregates complex numeric fields', () => {
+    const groupBy: ReportGroupBy = {
+      field: 'category',
+      aggregates: [
+        { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+        { field: 'amount', operation: ReportAggregateOperation.Average, label: 'Average' },
+        { field: 'amount', operation: ReportAggregateOperation.Minimum, label: 'Min' },
+        { field: 'amount', operation: ReportAggregateOperation.Maximum, label: 'Max' },
+      ],
+    };
+    const result = viewer.prepareRows(COMPLEX_ROWS, [], [], [], groupBy);
+    expect(result[0]).toMatchObject({
+      Total: 165,
+      Average: 82.5,
+      Min: 45,
+      Max: 120,
+    });
+  });
+
+  it('filters and sorts complex numeric fields', () => {
+    const filtered = viewer.prepareRows(
+      COMPLEX_ROWS,
+      [],
+      [{ field: 'amount', operator: '>', value: money(100) }],
+      [{ field: 'amount', direction: ReportSortDirection.Descending }],
+    );
+    expect(filtered.map((row: any) => row.product)).toEqual(['Training', 'Keyboard']);
+  });
+
+  it('plots complex values via their numeric calculation', () => {
+    const data = viewer.buildChartData(
+      {
+        kind: 'graph',
+        type: 'bar',
+        xField: 'category',
+        yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total' }],
+      },
+      [
+        { category: 'Hardware', 'Sum:amount': money(165) },
+        { category: 'Services', 'Sum:amount': money(500) },
+      ],
+    );
+    expect(data.datasets[0].data).toEqual([165, 500]);
   });
 });

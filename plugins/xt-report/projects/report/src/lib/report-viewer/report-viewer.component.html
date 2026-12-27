@@ -41,15 +41,15 @@
                 } @else {
                   <li class="xt-report__detail-row">
                     @if (section.listTitleField; as titleField) {
-                      <strong>{{ row[titleField] }}</strong>
+                      <strong>{{ displayCellValue(row[titleField], section.listTitleType) }}</strong>
                       @for (col of section.columns; track col.field) {
                         @if (col.field !== titleField) {
-                          <span class="xt-report__list-item-field">{{ col.label }}: {{ row[col.field] }}</span>
+                          <span class="xt-report__list-item-field">{{ col.label }}: {{ displayCellValue(row[col.field], col.type) }}</span>
                         }
                       }
                     } @else {
                       @for (col of section.columns; track col.field) {
-                        <span>{{ col.label }}: {{ row[col.field] }}</span>
+                        <span>{{ col.label }}: {{ displayCellValue(row[col.field], col.type) }}</span>
                       }
                     }
                   </li>
@@ -79,7 +79,7 @@
                   } @else {
                     <tr class="xt-report__detail-row">
                       @for (col of section.columns; track col.field) {
-                        <td>{{ row[col.field] }}</td>
+                        <td>{{ displayCellValue(row[col.field], col.type) }}</td>
                       }
                     </tr>
                   }

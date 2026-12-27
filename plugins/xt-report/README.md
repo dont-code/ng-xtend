@@ -48,6 +48,19 @@ value types, so a report can be displayed through `xt-render`:
   `ReportSection` has its own `title`, `display`, `filters`, `sortBy`, `groupBy`
   and `limit` while sharing the report's `source` and base filters.
 - Pagination/limit: `report.limit` (or `section.limit`).
+- Chart colors: a built-in soft pastel palette is used by default; override it
+  with `display.colors`, `yFields[].color` (series color) or `yFields[].colors`
+  (per-slice colors for pie/donut charts).
+- Complex types from `xt-type`: fields holding complex values (e.g.
+  `money-amount` objects `{ amount, currency }`) are sorted, grouped, filtered,
+  aggregated and charted using the registered type handler's
+  `AbstractTypeHandler.numberToCalculate()` value, and displayed in tables/lists
+  via `stringToDisplay()`. Configure `source.type` (the entity's xt-type name)
+  to resolve field types from the type hierarchy, or set `type` on an individual
+  `ReportField`, `ReportAggregate`, `ReportSort`, `ReportGroupBy`, `ReportFilter`,
+  `ReportGraphValue` or `ReportGraphDisplay.xFieldType`. When no type is given,
+  the handler is discovered from values via `xtTypeManager()`. For example,
+  `MoneyAmountHandler` implements `numberToCalculate()` returning `value.amount`.
 
 ## Tester app
 

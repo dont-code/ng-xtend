@@ -16,6 +16,12 @@ import {
   XtSimpleComponent,
 } from 'xt-components';
 import { reportDateBucket } from './date-bucket';
+import {
+  displayForReport,
+  fieldTypeName,
+  isComplexValue,
+  numberForCalculation,
+} from './report-value';
 
 type Row = Record<string, any> & {
   __groupKey?: string;
@@ -25,7 +31,7 @@ type Row = Record<string, any> & {
 };
 type GroupRow = Row;
 type ChartKind = 'bar' | 'line' | 'scatter' | 'pie' | 'doughnut' | undefined;
-type Column = { field: string; label: string; format?: string };
+type Column = { field: string; label: string; format?: string; type?: string };
 
 /** A resolved section with prepared rows and presentation data. */
 export interface ResolvedReportSection {
@@ -35,6 +41,7 @@ export interface ResolvedReportSection {
   rows: Row[];
   columns: Column[];
   listTitleField?: string;
+  listTitleType?: string;
   chartType?: ChartKind;
   chartData?: { labels: string[]; datasets: any[] };
   chartOptions?: Record<string, unknown>;
@@ -89,6 +96,7 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
           ? [{ display: definition.display }]
           : [];
 
+    const sourceType = definition.source.type;
     return entries.map((section, index) => {
       const display = section.display;
       const rows = this.prepareRows(
@@ -100,18 +108,23 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
         section.limit ?? definition.limit,
         (section.groupBy ?? definition.groupBy)?.headerRows === true &&
           display.kind !== 'graph',
+        sourceType,
       );
       const resolved: ResolvedReportSection = {
         key: section.id ?? `${definition.id ?? 'report'}-section-${index}`,
         title: section.title,
         display,
         rows,
-        columns: this.columnsFor(display, rows),
+        columns: this.columnsFor(display, rows, sourceType),
         listTitleField: display.kind === 'list' ? display.titleField : undefined,
+        listTitleType:
+          display.kind === 'list' && display.titleField != null
+            ? this.fieldType(display.titleField, sourceType)
+            : undefined,
       };
       if (display.kind === 'graph') {
         resolved.chartType = this.chartTypeFor(display);
-        resolved.chartData = this.buildChartData(display, rows);
+        resolved.chartData = this.buildChartData(display, rows, sourceType);
         resolved.chartOptions = this.buildChartOptions(display);
       }
       return resolved;
@@ -163,7 +176,8 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
         ? manager.getProviderSafe(definition.source.store)
         : manager.getDefaultProviderSafe();
       const criteria = [...(definition.source.filters ?? []), ...(definition.filters ?? [])]
-        .filter((filter) => this.toStoreOperator(filter) != null)
+        // Complex values are compared by their type handler locally, not by store criteria.
+        .filter((filter) => this.toStoreOperator(filter) != null && !isComplexValue(filter.value))
         .map((filter) =>
           StoreSupport.newStoreCriteria(
             filter.field as never,
@@ -196,6 +210,15 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     }
   }
 
+  private fieldType(field: string, sourceType?: string, explicit?: string): string | undefined {
+    return explicit ?? fieldTypeName(sourceType, field);
+  }
+
+  /** Renders complex xt-type values using their type handler's display string. */
+  displayCellValue(value: unknown, type?: string): unknown {
+    return displayForReport(value, type);
+  }
+
   private prepareRows(
     rows: Row[],
     sourceFilters: ReportFilter[],
@@ -204,20 +227,22 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     groupBy?: ReportGroupBy,
     limit?: number,
     groupHeaderRows = false,
+    sourceType?: string,
   ): Row[] {
-    let result = rows.filter((row) => sourceFilters.every((f) => this.matches(row, f)));
-    result = result.filter((row) => filters.every((f) => this.matches(row, f)));
+    let result = rows.filter((row) => sourceFilters.every((f) => this.matches(row, f, sourceType)));
+    result = result.filter((row) => filters.every((f) => this.matches(row, f, sourceType)));
 
     const sorts = sortBy ?? [];
     if (sorts.length > 0) {
       result = [...result].sort((a, b) => {
         for (const sort of sorts) {
+          const type = this.fieldType(sort.field, sourceType, sort.type);
           const left = sort.datePart
             ? reportDateBucket(a[sort.field], sort.datePart)
-            : a[sort.field];
+            : this.sortValue(a[sort.field], type);
           const right = sort.datePart
             ? reportDateBucket(b[sort.field], sort.datePart)
-            : b[sort.field];
+            : this.sortValue(b[sort.field], type);
           if (left === right) continue;
           const cmp = left == null || left === '' ? -1 : right == null || right === '' ? 1 : left < right ? -1 : 1;
           if (sort.direction === ReportSortDirection.Descending) return -cmp;
@@ -228,18 +253,23 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     }
 
     if (groupBy != null) {
+      const groupType = this.fieldType(groupBy.field, sourceType, groupBy.type);
       const groups = new Map<string, Row[]>();
       for (const row of result) {
+        const raw = row[groupBy.field];
+        const numeric = numberForCalculation(raw, groupType);
         const key = groupBy.datePart
-          ? reportDateBucket(row[groupBy.field], groupBy.datePart)
-          : String(row[groupBy.field] ?? '');
+          ? reportDateBucket(raw, groupBy.datePart)
+          : numeric != null
+            ? String(numeric)
+            : String(this.displayCellValue(raw, groupType) ?? '');
         const bucket = groups.get(key) ?? [];
         bucket.push(row);
         groups.set(key, bucket);
       }
       const grouped: GroupRow[] = [];
       for (const [key, bucket] of groups.entries()) {
-        const label = groupBy.label ?? key;
+        const label = groupBy.label ?? String(this.displayCellValue(bucket[0]?.[groupBy.field], groupType) ?? key);
         const header: GroupRow = {
           [groupBy.field]: label,
           __groupKey: key,
@@ -247,7 +277,12 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
         };
         const summary: string[] = [];
         for (const aggregate of groupBy.aggregates ?? []) {
-          const value = this.aggregate(bucket, aggregate.field, aggregate.operation);
+          const value = this.aggregate(
+            bucket,
+            aggregate.field,
+            aggregate.operation,
+            this.fieldType(aggregate.field, sourceType, aggregate.type),
+          );
           const colLabel = aggregate.label ?? `${aggregate.operation} of ${aggregate.field}`;
           header[`${aggregate.operation}:${aggregate.field}`] = value;
           header[colLabel] = value;
@@ -270,49 +305,72 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     return result;
   }
 
-  private matches(row: Row, filter: ReportFilter): boolean {
+  private sortValue(value: unknown, type?: string): unknown {
+    if (!isComplexValue(value)) return value;
+    return numberForCalculation(value, type) ?? this.displayCellValue(value, type);
+  }
+
+  private matches(row: Row, filter: ReportFilter, sourceType?: string): boolean {
+    const type = this.fieldType(filter.field, sourceType, filter.type);
     const left = row[filter.field];
     const right = filter.value;
+    const leftNumeric = numberForCalculation(left, type);
+    const rightNumeric = numberForCalculation(right, type);
     switch (filter.operator ?? '=') {
       case '=':
-        return left == right;
+        return isComplexValue(left) || isComplexValue(right)
+          ? this.equalsValue(left, right, type)
+          : left == right;
       case '!=':
-        return left != right;
+        return isComplexValue(left) || isComplexValue(right)
+          ? !this.equalsValue(left, right, type)
+          : left != right;
       case '<':
-        return Number(left) < Number(right);
+        return leftNumeric != null && rightNumeric != null && leftNumeric < rightNumeric;
       case '<=':
-        return Number(left) <= Number(right);
+        return leftNumeric != null && rightNumeric != null && leftNumeric <= rightNumeric;
       case '>':
-        return Number(left) > Number(right);
+        return leftNumeric != null && rightNumeric != null && leftNumeric > rightNumeric;
       case '>=':
-        return Number(left) >= Number(right);
+        return leftNumeric != null && rightNumeric != null && leftNumeric >= rightNumeric;
       case 'contains':
-        return String(left ?? '').toLowerCase().includes(String(right ?? '').toLowerCase());
+        return String(this.displayCellValue(left, type) ?? '')
+          .toLowerCase()
+          .includes(String(this.displayCellValue(right, type) ?? '').toLowerCase());
       case 'in':
-        return Array.isArray(right) && right.includes(left);
-      case 'between':
-        return (
-          Array.isArray(right) &&
-          right.length >= 2 &&
-          Number(left) >= Number(right[0]) &&
-          Number(left) <= Number(right[1])
-        );
+        return Array.isArray(right) && right.some((item) => this.equalsValue(left, item, type));
+      case 'between': {
+        if (!Array.isArray(right) || right.length < 2 || leftNumeric == null) return false;
+        const low = numberForCalculation(right[0], type);
+        const high = numberForCalculation(right[1], type);
+        return low != null && high != null && leftNumeric >= low && leftNumeric <= high;
+      }
       default:
         return true;
     }
+  }
+
+  private equalsValue(left: unknown, right: unknown, type?: string): boolean {
+    if (isComplexValue(left) || isComplexValue(right)) {
+      const l = numberForCalculation(left, type);
+      const r = numberForCalculation(right, type);
+      if (l != null && r != null) return l === r;
+      return this.displayCellValue(left, type) === this.displayCellValue(right, type);
+    }
+    return left == right;
   }
 
   private aggregate(
     rows: Row[],
     field: string,
     operation: ReportAggregateOperation,
+    type?: string,
   ): number {
+    if (operation === ReportAggregateOperation.Count) return rows.length;
     const values = rows
-      .map((r) => Number(r[field]))
-      .filter((v) => Number.isFinite(v));
+      .map((r) => numberForCalculation(r[field], type))
+      .filter((v): v is number => v != null);
     switch (operation) {
-      case ReportAggregateOperation.Count:
-        return rows.length;
       case ReportAggregateOperation.Sum:
         return values.reduce((sum, v) => sum + v, 0);
       case ReportAggregateOperation.Average:
@@ -326,7 +384,7 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     }
   }
 
-  private columnsFor(display: ReportDisplay, rows: Row[]): Column[] {
+  private columnsFor(display: ReportDisplay, rows: Row[], sourceType?: string): Column[] {
     const fields = display.kind === 'table'
       ? display.columns
       : display.kind === 'list'
@@ -337,17 +395,18 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
         field: c.field,
         label: c.label ?? c.field,
         format: c.format,
-      })) ?? this.defaultColumns(rows)
+        type: this.fieldType(c.field, sourceType, c.type),
+      })) ?? this.defaultColumns(rows, sourceType)
     );
   }
 
-  private defaultColumns(rows: Row[]): Column[] {
+  private defaultColumns(rows: Row[], sourceType?: string): Column[] {
     const sample = rows.find((row) => !row.__groupHeader);
     if (sample == null) return [];
     return Object.keys(sample)
       .filter((key) => !key.startsWith('__'))
       .slice(0, 8)
-      .map((field) => ({ field, label: field }));
+      .map((field) => ({ field, label: field, type: this.fieldType(field, sourceType) }));
   }
 
   private chartTypeFor(display: ReportGraphDisplay): ChartKind {
@@ -414,17 +473,24 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     };
   }
 
-  private buildChartData(display: ReportGraphDisplay, rows: Row[]) {
-    const labels = rows.map((row) => String(row[display.xField] ?? ''));
+  private buildChartData(display: ReportGraphDisplay, rows: Row[], sourceType?: string) {
+    const xType = this.fieldType(display.xField, sourceType, display.xFieldType);
+    const labels = rows.map((row) =>
+      String(this.displayCellValue(row[display.xField], xType) ?? ''),
+    );
     const isPie = display.type === 'pie' || display.type === 'donut';
     const palette = display.colors?.length
       ? display.colors
       : ReportViewerComponent.DEFAULT_COLORS;
     const datasets = display.yFields.map((y, index) => {
+      const yType = this.fieldType(y.field, sourceType, y.type);
       const data = rows.map((row) =>
-        y.aggregate != null
-          ? Number(row[`${y.aggregate}:${y.field}`] ?? row[y.field] ?? 0)
-          : Number(row[y.field] ?? 0),
+        numberForCalculation(
+          y.aggregate != null
+            ? (row[`${y.aggregate}:${y.field}`] ?? row[y.field])
+            : row[y.field],
+          yType,
+        ) ?? 0,
       );
       const seriesColor = y.color ?? this.colorAt(palette, index);
       const sliceColors = isPie

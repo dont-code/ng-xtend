@@ -9,22 +9,58 @@ import {
   XtResolverService,
 } from 'xt-components';
 import { XtMemoryStoreProvider, XtStoreManagerService } from 'xt-store';
+import { AbstractTypeHandler, SpecialFields, xtTypeManager } from 'xt-type';
+
+type MoneyAmount = { amount: number; currency: string };
 
 type Sale = {
   _id?: string;
   product: string;
   category: string;
-  amount: number;
+  amount: MoneyAmount;
   region: string;
   date: string;
 };
 
+/** Mirrors MoneyAmountHandler for this standalone demo. */
+class DemoMoneyAmountHandler extends AbstractTypeHandler<MoneyAmount> {
+  constructor() {
+    super(new SpecialFields<MoneyAmount>().setNumericValueField('amount'));
+  }
+  override createNew(): MoneyAmount {
+    return { amount: 0, currency: 'EUR' };
+  }
+  override numberToCalculate(value: MoneyAmount): number | undefined {
+    return value?.amount;
+  }
+  override stringToDisplay(value: MoneyAmount): string {
+    return `${value?.amount} ${value?.currency}`;
+  }
+}
+
+xtTypeManager().addRootType(
+  'demo-money-amount',
+  { numericField: 'amount', children: { amount: 'number', currency: 'string' } },
+  new DemoMoneyAmountHandler(),
+);
+xtTypeManager().addRootType('sales', {
+  children: {
+    product: 'string',
+    category: 'string',
+    amount: 'demo-money-amount',
+    region: 'string',
+    date: 'date',
+  },
+});
+
+const money = (amount: number, currency = 'EUR'): MoneyAmount => ({ amount, currency });
+
 const SAMPLE_SALES: Sale[] = [
-  { _id: '1', product: 'Keyboard', category: 'Hardware', amount: 120, region: 'EU', date: '2026-01-12' },
-  { _id: '2', product: 'Mouse', category: 'Hardware', amount: 45, region: 'EU', date: '2026-01-25' },
-  { _id: '3', product: 'Monitor', category: 'Hardware', amount: 350, region: 'US', date: '2026-02-03' },
-  { _id: '4', product: 'Support', category: 'Services', amount: 200, region: 'US', date: '2026-02-18' },
-  { _id: '5', product: 'Training', category: 'Services', amount: 500, region: 'EU', date: '2026-03-09' },
+  { _id: '1', product: 'Keyboard', category: 'Hardware', amount: money(120), region: 'EU', date: '2026-01-12' },
+  { _id: '2', product: 'Mouse', category: 'Hardware', amount: money(45), region: 'EU', date: '2026-01-25' },
+  { _id: '3', product: 'Monitor', category: 'Hardware', amount: money(350, 'USD'), region: 'US', date: '2026-02-03' },
+  { _id: '4', product: 'Support', category: 'Services', amount: money(200), region: 'US', date: '2026-02-18' },
+  { _id: '5', product: 'Training', category: 'Services', amount: money(500), region: 'EU', date: '2026-03-09' },
 ];
 
 const TABLE_COLUMNS = [
@@ -77,7 +113,7 @@ export class ReportTestComponent implements OnInit {
   private buildReport(kind: ReportKind): ReportDefinition<Sale> {
     const base = {
       id: `sales-${kind}`,
-      source: { entity: 'sales' },
+      source: { entity: 'sales', type: 'sales' },
     };
     const chartType = this.selectedChartType();
     const chartColors = ['#93B5E1', '#F4B8A4', '#A8D8B9', '#F5D89A', '#C5B4E3', '#9DD4D4'];
@@ -148,7 +184,7 @@ export class ReportTestComponent implements OnInit {
         groupBy: {
           field: 'category',
           aggregates: [
-            { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+            { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total', type: 'demo-money-amount' },
             { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
           ],
         },
@@ -156,7 +192,7 @@ export class ReportTestComponent implements OnInit {
           kind: 'graph',
           type: chartType,
           xField: 'category',
-          yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
+          yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales', type: 'demo-money-amount' }],
           xLabel: 'Category',
           yLabel: 'Amount',
           colors: chartColors,

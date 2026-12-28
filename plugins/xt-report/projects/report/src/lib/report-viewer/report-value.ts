@@ -67,6 +67,37 @@ export function numberForCalculation(value: unknown, typeName?: string): number 
   return isFiniteNumber(numeric) ? numeric : undefined;
 }
 
+/**
+ * Rebuilds a complex value whose numeric field holds the computed `calculated`
+ * number (e.g. Sum or Average of `MoneyAmount` values), so the aggregate can be
+ * displayed by the same `<xt-render-sub>` component as the individual values.
+ *
+ * Returns `calculated` unchanged for primitive values or when the numeric field
+ * cannot be determined.
+ */
+export function aggregateComplexValue(
+  sample: unknown,
+  calculated: number,
+  typeName?: string,
+): unknown {
+  if (!isComplexValue(sample)) return calculated;
+  const name = resolvedTypeName(sample, typeName);
+  if (name == null) return calculated;
+
+  let numericField = (xtTypeManager() as XtTypeHierarchyResolver).getType(name)?.numericField;
+  if (numericField == null) {
+    const handler = xtTypeManager().findTypeHandler(name)?.handler;
+    const numeric = handler?.numberToCalculate(sample as any);
+    if (typeof numeric === 'number') {
+      numericField = Object.keys(sample).find(
+        (key) => typeof sample[key] === 'number' && sample[key] === numeric,
+      );
+    }
+  }
+  if (numericField == null) return calculated;
+  return { ...sample, [numericField]: calculated };
+}
+
 /** Returns a display-friendly value for complex types via their type handler. */
 export function displayForReport(value: unknown, typeName?: string): unknown {
   if (!isComplexValue(value)) return value;

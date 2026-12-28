@@ -5,7 +5,6 @@ import {
   ReportDefinition,
   ReportGraphType,
   ReportSortDirection,
-  XtRenderComponent,
   XtResolverService,
 } from 'xt-components';
 import { DcWorkflowModel, WfwRender } from 'dc-workflow';
@@ -46,7 +45,7 @@ type ReportKind = 'dashboard' | 'graph' | 'by-month' | 'list' | 'table' | 'group
 
 @Component({
   selector: 'app-report-test',
-  imports: [XtRenderComponent, WfwRender],
+  imports: [WfwRender],
   templateUrl: './report-test.component.html',
   styleUrl: './report-test.component.css',
 })
@@ -58,12 +57,8 @@ export class ReportTestComponent implements OnInit {
   readonly chartTypes: ReportGraphType[] = ['bar', 'line', 'pie', 'donut', 'area', 'scatter'];
   readonly selectedChartType = signal<ReportGraphType>('bar');
   readonly selectedReport = signal<ReportKind>('dashboard');
-  readonly useWorkflow = signal(false);
 
   readonly report = signal<ReportDefinition<Sale>>(this.buildReport('dashboard'));
-
-  /** Report definition + raw rows passed through the xt-render context value. */
-  readonly directValue = computed(() => ({ report: this.report(), rows: SAMPLE_SALES }));
 
   readonly workflowConfig = computed<DcWorkflowModel>(() => ({
     entity: 'sales',
@@ -73,6 +68,7 @@ export class ReportTestComponent implements OnInit {
 
   constructor() {
     effect(() => {
+      // The report workflow reads the named report from the project configuration.
       this.demoProjectConfig.setReport('sales-report', this.report());
     });
   }
@@ -130,10 +126,6 @@ export class ReportTestComponent implements OnInit {
   useReport(kind: ReportKind): void {
     this.selectedReport.set(kind);
     this.report.set(this.buildReport(kind));
-  }
-
-  toggleWorkflow(): void {
-    this.useWorkflow.update((value) => !value);
   }
 
   private buildReport(kind: ReportKind): ReportDefinition<Sale> {

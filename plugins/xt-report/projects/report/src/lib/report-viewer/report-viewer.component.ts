@@ -18,6 +18,7 @@ import {
 } from 'xt-components';
 import { reportDateBucket } from './date-bucket';
 import {
+  aggregateComplexValue,
   displayForReport,
   fieldTypeName,
   isComplexValue,
@@ -25,11 +26,13 @@ import {
   resolvedTypeName,
 } from './report-value';
 
+export type ReportSummaryItem = { label: string; value: unknown; type?: string };
 type Row = Record<string, any> & {
   __groupKey?: string;
   __label?: string;
   __groupHeader?: boolean;
   __summary?: string;
+  __summaryItems?: ReportSummaryItem[];
 };
 type GroupRow = Row;
 type ChartKind = 'bar' | 'line' | 'scatter' | 'pie' | 'doughnut' | undefined;
@@ -252,21 +255,27 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
           __groupKey: key,
           __label: label,
         };
+        const summaryItems: ReportSummaryItem[] = [];
         const summary: string[] = [];
         for (const aggregate of groupBy.aggregates ?? []) {
-          const value = this.aggregate(
-            bucket,
-            aggregate.field,
-            aggregate.operation,
-            this.fieldType(aggregate.field, sourceType, aggregate.type),
-          );
+          const type = this.fieldType(aggregate.field, sourceType, aggregate.type);
+          const value = this.aggregate(bucket, aggregate.field, aggregate.operation, type);
+          // Keep complex aggregate results (Sum/Average/Min/Max of money amounts, ...)
+          // as typed values so <xt-render-sub> renders them via the plugin.
+          const displayValue =
+            aggregate.operation === ReportAggregateOperation.Count
+              ? value
+              : this.aggregateDisplayValue(bucket, aggregate.field, value, type);
           const colLabel = aggregate.label ?? `${aggregate.operation} of ${aggregate.field}`;
+          // Keep numeric aggregate in the row for chart/data consumers.
           header[`${aggregate.operation}:${aggregate.field}`] = value;
           header[colLabel] = value;
-          summary.push(`${colLabel}: ${value}`);
+          summaryItems.push({ label: colLabel, value: displayValue, type });
+          summary.push(`${colLabel}: ${displayForReport(displayValue, type)}`);
         }
         if (groupHeaderRows) {
           header.__groupHeader = true;
+          header.__summaryItems = summaryItems;
           header.__summary = summary.join(' · ');
           grouped.push(header, ...bucket);
         } else {
@@ -359,6 +368,20 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
       default:
         return 0;
     }
+  }
+
+  /**
+   * Converts a numeric aggregate back into a complex value of the same xt-type
+   * as the aggregated field, so it can be rendered by `<xt-render-sub>`.
+   */
+  private aggregateDisplayValue(
+    bucket: Row[],
+    field: string,
+    value: number,
+    type?: string,
+  ): unknown {
+    const sample = bucket.find((row) => isComplexValue(row[field]))?.[field];
+    return aggregateComplexValue(sample, value, type);
   }
 
   private columnsFor(display: ReportDisplay, rows: Row[], sourceType?: string): Column[] {

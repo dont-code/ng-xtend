@@ -29,7 +29,20 @@
               @if (row.__groupHeader) {
                 <li class="xt-report__group-row">
                   <strong>{{ row.__label }}</strong>
-                  @if (row.__summary) {
+                  @if (row.__summaryItems; as items) {
+                    <span class="xt-report__group-summary">
+                      @for (item of items; track $index) {
+                        <span class="xt-report__group-summary-item">
+                          {{ item.label }}:
+                          @if (cellContext(item.value, item.type); as ctx) {
+                            <xt-render-sub [context]="ctx" />
+                          } @else {
+                            {{ item.value }}
+                          }
+                        </span>
+                      }
+                    </span>
+                  } @else if (row.__summary) {
                     <span class="xt-report__group-summary">{{ row.__summary }}</span>
                   }
                 </li>
@@ -86,7 +99,20 @@
                   <tr class="xt-report__group-row">
                     <td [attr.colspan]="section.columns.length || 1">
                       <strong>{{ row.__label }}</strong>
-                      @if (row.__summary) {
+                      @if (row.__summaryItems; as items) {
+                        <span class="xt-report__group-summary">
+                          @for (item of items; track $index) {
+                            <span class="xt-report__group-summary-item">
+                              {{ item.label }}:
+                              @if (cellContext(item.value, item.type); as ctx) {
+                                <xt-render-sub [context]="ctx" />
+                              } @else {
+                                {{ item.value }}
+                              }
+                            </span>
+                          }
+                        </span>
+                      } @else if (row.__summary) {
                         <span class="xt-report__group-summary">{{ row.__summary }}</span>
                       }
                     </td>

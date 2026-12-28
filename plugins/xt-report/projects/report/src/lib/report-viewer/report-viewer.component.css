@@ -85,6 +85,15 @@
   font-weight: 400;
   font-size: 0.85rem;
   opacity: 0.85;
+  display: inline-flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.xt-report__group-summary-item {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: baseline;
 }
 
 .xt-report__detail-row td,

@@ -65,8 +65,8 @@ export class ProjectLoadComponent implements OnInit {
         return {
           status:this.moveToNextPage.status(),
           allLoaded:true,
-          item: 'Entity',
-          message:(this.moveToNextPage.value()===false)?'No displayable entity found':undefined
+          item: 'Action',
+          message:(this.moveToNextPage.value()===false)?'No displayable action found':undefined
       }
     }
   });
@@ -86,9 +86,11 @@ export class ProjectLoadComponent implements OnInit {
           this.resolver.resolvePendingReferences();
         }
 
-        const entityName = this.appMgr.retrieveFirstEntity();
-        if (entityName != null)
-          return this.router.navigate(['entity', entityName]);
+        // Open the first plugin-provided action item; the host does not choose
+        // which workflows or reports are offered for the project.
+        const firstAction = this.appMgr.actionItems()[0];
+        if (firstAction != null)
+          return this.router.navigate(['action', firstAction.id]);
       }
       return Promise.resolve(false);
   })

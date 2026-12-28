@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, Type } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { XtContext } from '../xt-context';
+import { XtBaseContext, XtContext } from '../xt-context';
 import { XtRegistryResolver } from '../resolver/xt-registry-resolver';
 import { XT_REGISTRY_TOKEN, XT_RESOLVER_TOKEN, XT_TYPE_RESOLVER_TOKEN } from './xt-tokens';
 import { XtResolvedComponent } from '../xt-resolved-component';
@@ -18,6 +18,8 @@ import { XtResolver } from '../resolver/xt-resolver';
 import { XtComponent } from '../xt-component';
 import { XtAction } from '../action/xt-action';
 import { XtActionHandler, XtActionResult } from '../action/xt-action-handler';
+import { XtActionItem } from '../action/xt-action-item';
+import { XT_PROJECT_TYPE, XT_PROJECT_TYPE_INFO } from '../definitions/project-definition';
 import { IStoreManager, StoreSupport } from '../store/store-support';
 import { firstValueFrom, Observable } from 'rxjs';
 
@@ -54,6 +56,11 @@ export class XtResolverService {
       this.resolver=new XtRegistryResolver (this.pluginRegistry, this.typeResolver);
     } else this.resolver=this.baseResolver;
 
+    // The 'project' root type is always available so plugins can contribute
+    // action items for the project definition carried by its context value.
+    if (this.typeResolver.findType(XT_PROJECT_TYPE) == null) {
+      this.registerTypes(XT_PROJECT_TYPE_INFO);
+    }
   }
 
   /**
@@ -166,6 +173,26 @@ export class XtResolverService {
       return actions;
     }
     return [];
+  }
+
+  /**
+   * Calculates the action items offered for the given context by delegating to
+   * the action item providers registered by plugins for its value type.
+   * @param context - Context whose `valueType` and `value` describe the target
+   */
+  listActionItems<T> (context:XtContext<T>): Array<XtActionItem> {
+    return this.pluginRegistry.listActionItems(context);
+  }
+
+  /**
+   * Convenience method building a context for the given root type and value,
+   * then calculating its action items via registered plugins.
+   * @param valueType - Root type name, e.g. `XT_PROJECT_TYPE`
+   * @param value - Value associated with the type, e.g. the project definition
+   */
+  listActionItemsFor<T> (valueType:string, value:T): Array<XtActionItem> {
+    const context = new XtBaseContext<T>('FULL_VIEW').setDisplayValue(value, valueType);
+    return this.listActionItems(context);
   }
 
   /**

@@ -30,6 +30,7 @@ export function registerReportPlugin(resolverService: XtResolverService): string
         name: 'wfwReport',
         class: ReportWorkflowComponent,
         workflowsHandled: [REPORT_WORKFLOW_TYPE],
+        icon: 'pi pi-chart-bar',
       },
     ],
   });

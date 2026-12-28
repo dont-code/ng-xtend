@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { ApplicationModelManagerService } from '../application-model-manager/application-model-manager.service';
 import { Menu } from '@openng/optimus-ui/menu';
-import { MenuItem, PrimeIcons } from '@openng/optimus-ui/api';
+import { MenuItem } from '@openng/optimus-ui/api';
+import { XtActionItem } from 'xt-components';
 
 @Component({
   selector: 'app-host-menu',
@@ -16,26 +17,19 @@ export class HostMenuComponent {
   appMgr = inject(ApplicationModelManagerService);
   menuClick= output();
 
-  menus= computed<MenuItem[]> (() => {
-    const entities = this.appMgr.entityNames();
-    if (entities.length > 0){
-      const entityMenu:MenuItem = {
-        label: 'Edit',
-        icon: PrimeIcons.PEN_TO_SQUARE,
-        items: []
-      };
-      for (const entityName of entities){
-        entityMenu.items!.push({
-          label: entityName,
-          routerLink: ['entity', entityName],
-        });
-      }
-      return [entityMenu];
-    } else {
-      return [];
-    }
-  });
+  /** Converts the plugin-provided action items into menu entries; no menu logic lives in the host. */
+  menus= computed<MenuItem[]> (() => this.toMenuItems(this.appMgr.actionItems()));
 
+  protected toMenuItems(items: XtActionItem[]): MenuItem[] {
+    return items.map(item => ({
+      label: item.label,
+      icon: item.icon,
+      title: item.description,
+      disabled: item.disabled,
+      routerLink: item.routerLink ?? ['action', item.id],
+      items: item.items != null ? this.toMenuItems(item.items) : undefined
+    }));
+  }
 
   menuClicked($event: MouseEvent) {
     this.menuClick.emit();

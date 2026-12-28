@@ -220,4 +220,47 @@ describe('EntityManagerComponent', () => {
     expect(debugElement.nativeElement.textContent).toContain( 'string1');
   });
 
+  it('should run the workflow of the selected action item', async () => {
+    const appModelMgr = TestBed.inject(ApplicationModelManagerService);
+    const testModel: DcApplicationModel = {
+      name: 'Action Test',
+      content: {
+        creation: {
+          entities: [
+            {
+              name: 'Movie',
+              fields: [
+                { name: 'title', type: 'string' },
+                { name: 'year', type: 'number' }
+              ]
+            }
+          ],
+          workflows: {
+            'MovieCarousel': { entity: 'Movie', workflow: 'carousel' }
+          }
+        }
+      }
+    };
+
+    appModelMgr.setModel(testModel);
+    resolverService.registerTypes(appModelMgr.getApplicationTypes() ?? undefined);
+
+    await storeTestBed.defineTestDataFor('Movie', [
+      { title: 'Inception', year: 2010 },
+      { title: 'The Matrix', year: 1999 }
+    ]);
+
+    const harness = await RouterTestingHarness.create();
+    component = await harness.navigateByUrl('/action/workflow:MovieCarousel', EntityManagerComponent);
+    harness.fixture.detectChanges();
+
+    await XtUnitTestHelper.waitFor(() => {
+      return harness.fixture.debugElement.query(By.directive(CarouselObjectSetComponent)) != null;
+    });
+
+    const carouselText = harness.fixture.debugElement.query(By.directive(CarouselObjectSetComponent)).nativeElement.textContent as string;
+    expect(carouselText).toContain('Inception');
+    expect(carouselText).toContain('The Matrix');
+  });
+
 });

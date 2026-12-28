@@ -1,9 +1,10 @@
-import { XtPluginRegistry, XtResolverService } from 'xt-components';
+import { XT_PROJECT_TYPE, XtPluginRegistry, XtResolverService } from 'xt-components';
 import { DefaultPrimitiveComponent } from './primitive/default-primitive.component';
 import { DefaultObjectComponent } from './object/default-object.component';
 import { DefaultObjectSetComponent } from './object-set/default-object-set.component';
 import { ManyToOneRefComponent } from './reference/many-to-one-ref.component';
 import { DefaultCategoryComponent } from './category/default-category.component';
+import { calculateProjectActionItems } from './project-action-items';
 
 export function registerDefaultPlugin (resolverService:XtResolverService):boolean {
   const pluginName = "Plugin Default";
@@ -36,7 +37,11 @@ export function registerDefaultPlugin (resolverService:XtResolverService):boolea
         ],
       types: {
           category: "string"
-      }
+      },
+      actionItems: [{
+          typesHandled: [XT_PROJECT_TYPE],
+          getActionItems: (context) => calculateProjectActionItems(context, resolverService)
+      }]
 
     });
     return true;

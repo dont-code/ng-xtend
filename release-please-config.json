@@ -34,6 +34,9 @@
         "plugins/xt-report": {
             "release-type": "node",
             "package-name": "xt-plugin-report",
+            "extra-files": [
+                "projects/report/package.json"
+            ],
             "prerelease": true,
             "prerelease-type": "next",
             "versioning": "prerelease"
@@ -187,6 +190,7 @@
                 "xt-plugin-finance",
                 "xt-plugin-web",
                 "xt-plugin-agenda",
+                "xt-plugin-report",
                 "xt-plugin-workflow",
                 "xt-editor"
             ]

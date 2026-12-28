@@ -47,6 +47,14 @@
         "remote-entry":"https://collinfr.net/dont-code/apps/editor-plugin/remoteEntry.json"
       },
       "config": {}
+    },{
+      "id": "Report",
+      "display-name": "Report plugin",
+      "version": "1.0.0",
+      "info": {
+        "remote-entry":"https://collinfr.net/dont-code/apps/report-plugin/remoteEntry.json"
+      },
+      "config": {}
     }
 
 

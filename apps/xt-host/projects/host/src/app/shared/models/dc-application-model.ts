@@ -1,5 +1,6 @@
 import { XtTypeReference } from 'xt-type';
 import { DcWorkflowModel } from 'dc-workflow';
+import { ReportDefinition } from 'xt-components';
 
 export type DcApplicationModel = {
   name:string,
@@ -12,6 +13,9 @@ export type DcApplicationModel = {
       entities?: Array<DcEntityModel>,
       workflows?: {
         [key:string]: DcWorkflowModel
+      },
+      reports?: {
+        [key:string]: ReportDefinition<any>
       },
       sharing?: {
         with: 'Dont-code users'|'No-one'|'Volatile'
@@ -46,6 +50,9 @@ export type OldDcApplicationModel = {
       },
       workflows?: {
         [key:string]: DcWorkflowModel
+      },
+      reports?: {
+        [key:string]: ReportDefinition<any>
       },
       sharing?: {
         with: 'Dont-code users'|'No-one'|'Volatile'

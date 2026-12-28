@@ -1,0 +1,44 @@
+{
+  "name": "Dons",
+  "template": false,
+  "description": "Liste les dons faits ou a faire dans l'année",
+  "imgUrl": "assets/images/apps/Dons.webp",
+  "content": {
+    "creation": {
+      "type": "Application",
+      "name": "Dons",
+      "entities": [
+        {
+          "from": "",
+          "name": "Versement",
+          "fields": [
+            {
+              "name": "Montant",
+              "type": "money-amount"
+            },
+            {
+              "name": "Qui",
+              "type": "string"
+            },
+            {
+              "type": "date",
+              "name": "Quand"
+            },
+            {
+              "name": "Page de dons",
+              "type": "link"
+            },
+            {
+              "name": "Reçu fiscal?",
+              "type": "boolean"
+            }
+          ]
+        }
+      ],
+      "sharing": {
+        "with": "Dont-code users"
+      }
+
+    }
+  }
+}

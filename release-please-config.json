@@ -31,6 +31,16 @@
             "versioning": "prerelease",
             "release-as": "1.5.2"
         },
+        "plugins/xt-report": {
+            "release-type": "node",
+            "package-name": "xt-plugin-report",
+            "extra-files": [
+                "projects/report/package.json"
+            ],
+            "prerelease": true,
+            "prerelease-type": "next",
+            "versioning": "prerelease"
+        },
         "plugins/xt-idb-store": {
             "release-type": "node",
             "package-name": "xt-idb-store",
@@ -180,6 +190,7 @@
                 "xt-plugin-finance",
                 "xt-plugin-web",
                 "xt-plugin-agenda",
+                "xt-plugin-report",
                 "xt-plugin-workflow",
                 "xt-editor"
             ]

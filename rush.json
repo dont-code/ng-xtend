@@ -380,6 +380,12 @@
       "publishFolder": "dist/dc-workflow"
     },
     {
+      "packageName": "xt-plugin-report",
+      "projectFolder": "plugins/xt-report",
+      "shouldPublish": true,
+      "publishFolder": "dist/xt-plugin-report"
+    },
+    {
       "packageName": "xt-plugin-workflow",
       "projectFolder": "plugins/xt-workflow",
       "shouldPublish": true,

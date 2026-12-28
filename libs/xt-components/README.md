@@ -5,4 +5,31 @@ This is the core of [ng-xtend framework](https://github.com/dont-code/ng-xtend/b
 
 Include this library in all your projects using ng-xtend.
 
+## Report definitions
+
+`src/lib/definitions/report-definition.ts` contains the pure TypeScript model
+(`ReportDefinition`, `ReportSection`, `ReportDisplay`) used to describe reports
+rendered by `xt-plugin-report`:
+
+- **source** – store entity (and optional provider name) plus base filters.
+- **display** (single view) or **sections[]** (multiple tables, lists and charts).
+- **filters / sortBy / groupBy / limit** – data transformations, overridable per section.
+- **sortBy[].datePart / groupBy.datePart** – `ReportDatePart.Year | Month | Week | Day`
+  for UTC-chronological date buckets (`2026`, `2026-03`, `2026-W12`, `2026-03-15`).
+- **groupBy.headerRows** – for tables/lists, render each group as a bold header
+  row (with aggregate summary) followed by the group's detail rows.
+
+```ts
+const salesByCategory: ReportDefinition<Sale> = {
+  title: 'Sales by category',
+  source: { entity: 'sales' },
+  groupBy: {
+    field: 'category',
+    headerRows: true,
+    aggregates: [{ field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' }],
+  },
+  display: { kind: 'table', columns: [{ field: 'date' }, { field: 'product' }, { field: 'amount' }] },
+};
+```
+
 

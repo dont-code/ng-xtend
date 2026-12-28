@@ -28,6 +28,7 @@ export * from './lib/output/xt-base-input';
 
 export * from './lib/angular/xt-message-handler.service';
 export * from './lib/store/store-support';
+export * from './lib/definitions/report-definition';
 export * from './lib/type/type-helper';
 export * from './lib/test/xt-unit-test-helper';
 export * from './lib/test/xt-test-helper-components';

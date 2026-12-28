@@ -123,4 +123,73 @@ describe('AppConfigService', () => {
     expect(resolved.projectApiUrl)
       .toBe(new URL('../../api/project', document.baseURI).toString().replace(/\/$/, ''));
   });
+
+  it('loads the project from the project API first when projectApiUrl is defined', async () => {
+    const project = {name: 'TestDons', content: {creation: {entities: []}}};
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => project
+    } as unknown as Response);
+
+    const result = await (service as any).loadProject('TestDons', 'http://localhost/api/project');
+
+    expect(result).toEqual(project);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy.mock.calls[0][0]).toBe('http://localhost/api/project/TestDons');
+  });
+
+  it('falls back to the local project file when the project API returns 404', async () => {
+    const localProject = {name: 'Dons', content: {creation: {entities: [{name: 'Versement'}]}}};
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+      const url = input.toString();
+      if (url.includes('/api/project/')) {
+        return {ok: false, status: 404, json: async () => ({})} as unknown as Response;
+      }
+      return {ok: true, status: 200, json: async () => localProject} as unknown as Response;
+    });
+
+    const result = await (service as any).loadProject('TestDons', 'http://localhost/api/project');
+
+    expect(result).toEqual(localProject);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSpy.mock.calls[0][0]).toBe('http://localhost/api/project/TestDons');
+    expect(fetchSpy.mock.calls[1][0]).toBe('assets/projects/TestDons.json');
+  });
+
+  it('falls back to the local project file when the project API is unavailable or returns invalid JSON', async () => {
+    const localProject = {name: 'Dons'};
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ok: true, status: 200, json: async () => localProject} as unknown as Response);
+
+    expect(await (service as any).loadProject('TestDons', 'http://localhost/api/project')).toEqual(localProject);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads the project directly from the local file when projectApiUrl is not defined', async () => {
+    const localProject = {name: 'Coffee Beans Evaluation'};
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => localProject
+    } as unknown as Response);
+
+    const result = await (service as any).loadProject('Coffee Beans Evaluation', undefined);
+
+    expect(result).toEqual(localProject);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy.mock.calls[0][0]).toBe('assets/projects/Coffee%20Beans%20Evaluation.json');
+  });
+
+  it('fails with a meaningful error when neither the API nor the local project file has the project', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: async () => ({})
+    } as unknown as Response);
+
+    await expect((service as any).loadProject('MissingProject', 'http://localhost/api/project'))
+      .rejects.toThrow('Project "MissingProject" not found');
+  });
 });

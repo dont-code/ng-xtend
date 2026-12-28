@@ -50,6 +50,14 @@
         "remote-entry": "../editor-plugin/remoteEntry.json"
       },
       "config": {}
+    },{
+      "id": "Report",
+      "display-name": "Report plugin",
+      "version": "1.0.0",
+      "info": {
+        "remote-entry":"../report-plugin/remoteEntry.json"
+      },
+      "config": {}
     }
   ]
 }

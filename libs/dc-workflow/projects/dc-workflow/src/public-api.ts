@@ -14,3 +14,4 @@ export * from './lib/abstract/abstract-dc-workflow-base';
 export * from './lib/abstract/abstract-dc-workflow';
 
 export * from './lib/render/wfw-render';
+export * from './lib/angular/wfw-resolver-service';

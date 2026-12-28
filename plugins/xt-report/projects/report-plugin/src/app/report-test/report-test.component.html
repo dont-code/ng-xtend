@@ -1,0 +1,23 @@
+<h1 class="text-2xl">Testing Report Types</h1>
+
+<div class="flex flex-wrap gap-2 my-4">
+  <button type="button" (click)="useReport('dashboard')">Dashboard (multiple charts &amp; tables)</button>
+  <button type="button" (click)="useReport('graph')">Graph</button>
+  <button type="button" (click)="useReport('by-month')">By month (date grouping)</button>
+  <button type="button" (click)="useReport('list')">List</button>
+  <button type="button" (click)="useReport('table')">Table</button>
+  <button type="button" (click)="useReport('grouped-table')">Table with group headers</button>
+</div>
+
+<div class="flex flex-wrap items-center gap-2 my-4">
+  <span class="font-semibold">Chart type:</span>
+  @for (type of chartTypes; track type) {
+    <button
+      type="button"
+      [class.chart-type-active]="selectedChartType() === type"
+      (click)="selectChartType(type)"
+    >{{ type }}</button>
+  }
+</div>
+
+<wfw-render [workflowConfig]="workflowConfig()"></wfw-render>

@@ -110,6 +110,9 @@ common/autoinstallers/*/.npmrc
 **/.rush/temp/
 *.lock
 
+# Angular CLI cache
+.angular/
+
 # Common toolchain intermediate files
 temp/
 lib-amd/

@@ -27,6 +27,15 @@ export class MoneyAmountHandler extends AbstractTypeHandler<MoneyAmount> {
     }
 
     /**
+     * Extracts the numeric amount used for sorting, grouping and aggregation.
+     * @param value - The money amount
+     * @returns The amount, or undefined when no value is present
+     */
+    override numberToCalculate(value: MoneyAmount): number | undefined {
+      return value?.amount;
+    }
+
+    /**
      * Compares two money amounts by their amount. Null values are always sorted first.
      * @param value1 - The first money amount
      * @param value2 - The second money amount

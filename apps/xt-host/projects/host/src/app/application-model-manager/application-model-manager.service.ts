@@ -7,7 +7,8 @@ import {
 } from '../shared/models/dc-application-model';
 import { XtTypeDetail, XtTypeInfo, XtTypeReference } from 'xt-type';
 import { Title } from '@angular/platform-browser';
-import { DcWorkflowModel } from 'dc-workflow';
+import { DcProjectConfiguration, DcWorkflowModel } from 'dc-workflow';
+import { ReportDefinition } from 'xt-components';
 
 @Injectable({
   providedIn: 'root'
@@ -144,7 +145,8 @@ export class ApplicationModelManagerService {
         type:value.content.creation.type,
           entities:new Array<DcEntityModel>(),
         sharing: value.content.creation.sharing,
-        workflows: value.content.creation.workflows
+        workflows: value.content.creation.workflows,
+        reports: (value.content.creation as any).reports
       }}
     } as DcApplicationModel;
 
@@ -172,5 +174,15 @@ export class ApplicationModelManagerService {
       }
     }
     return undefined;
+  }
+
+  /** Returns the project configuration exposed to workflow plugins. */
+  getProjectConfiguration(): DcProjectConfiguration {
+    return { reports: this.model?.content?.creation?.reports };
+  }
+
+  /** Returns the named report definitions declared by the project configuration. */
+  getReports(): { [key: string]: ReportDefinition<any> } | undefined {
+    return this.model?.content?.creation?.reports;
   }
 }

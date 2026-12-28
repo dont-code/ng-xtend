@@ -72,6 +72,8 @@ jobs:
           mv ./to-deploy/${{env.stage}}/browser ./to-deploy/${{env.stage}}/finance-plugin 
           mv ./dist/${{env.stage}}/agenda-plugin/browser ./to-deploy/${{env.stage}}
           mv ./to-deploy/${{env.stage}}/browser ./to-deploy/${{env.stage}}/agenda-plugin
+          mv ./dist/${{env.stage}}/report-plugin/browser ./to-deploy/${{env.stage}}
+          mv ./to-deploy/${{env.stage}}/browser ./to-deploy/${{env.stage}}/report-plugin
           mv ./dist/${{env.stage}}/editor-plugin/browser ./to-deploy/${{env.stage}}
           mv ./to-deploy/${{env.stage}}/browser ./to-deploy/${{env.stage}}/editor-plugin
       - name: Fix Angular base href for /${{env.url_path}} sub-path

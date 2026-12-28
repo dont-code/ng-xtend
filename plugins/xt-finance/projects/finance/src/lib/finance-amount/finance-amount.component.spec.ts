@@ -59,4 +59,11 @@ describe('FinanceAmountComponent', () => {
     const sorted = [...amounts].sort((a, b) => handler.compareTo(a, b));
     expect(sorted.map((value) => value.amount)).toEqual([5, 8, 12]);
   });
+
+  it('should expose the numeric amount for calculations', () => {
+    const handler = TestBed.inject(XtResolverService).typeResolver.findTypeHandler('money-amount').handler!;
+    expect(handler.numberToCalculate({ amount: 12.4, currency: 'EUR' })).toBe(12.4);
+    expect(handler.numberToCalculate({ amount: 0, currency: 'USD' })).toBe(0);
+    expect(handler.numberToCalculate(undefined as any)).toBeUndefined();
+  });
 });

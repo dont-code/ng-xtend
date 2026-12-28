@@ -1,0 +1,142 @@
+@if (report(); as definition) {
+  <section class="xt-report">
+    <header class="xt-report__header">
+      <h3>{{ title() }}</h3>
+    </header>
+
+    @for (section of sections(); track section.key) {
+      <div class="xt-report__section">
+        @if (section.title) {
+          <h4 class="xt-report__section-title">{{ section.title }}</h4>
+        }
+
+        @if (section.display.kind === 'graph') {
+          <div class="xt-report__chart">
+            @if (section.chartType; as type) {
+              <p-chart
+                [type]="type"
+                [data]="section.chartData"
+                [options]="section.chartOptions"
+                [responsive]="true"
+              ></p-chart>
+            }
+          </div>
+        } @else if (section.rows.length === 0) {
+          <p class="xt-report__status">No data</p>
+        } @else if (section.display.kind === 'list') {
+          <ul class="xt-report__list">
+            @for (row of section.rows; track $index) {
+              @if (row.__groupHeader) {
+                <li class="xt-report__group-row">
+                  <strong>{{ row.__label }}</strong>
+                  @if (row.__summaryItems; as items) {
+                    <span class="xt-report__group-summary">
+                      @for (item of items; track $index) {
+                        <span class="xt-report__group-summary-item">
+                          {{ item.label }}:
+                          @if (cellContext(item.value, item.type); as ctx) {
+                            <xt-render-sub [context]="ctx" />
+                          } @else {
+                            {{ item.value }}
+                          }
+                        </span>
+                      }
+                    </span>
+                  } @else if (row.__summary) {
+                    <span class="xt-report__group-summary">{{ row.__summary }}</span>
+                  }
+                </li>
+              } @else {
+                <li class="xt-report__detail-row">
+                  @if (section.listTitleField; as titleField) {
+                    <strong>
+                      @if (cellContext(row[titleField], section.listTitleType); as ctx) {
+                        <xt-render-sub [context]="ctx" />
+                      } @else {
+                        {{ row[titleField] }}
+                      }
+                    </strong>
+                    @for (col of section.columns; track col.field) {
+                      @if (col.field !== titleField) {
+                        <span class="xt-report__list-item-field">
+                          {{ col.label }}:
+                          @if (cellContext(row[col.field], col.type); as ctx) {
+                            <xt-render-sub [context]="ctx" />
+                          } @else {
+                            {{ row[col.field] }}
+                          }
+                        </span>
+                      }
+                    }
+                  } @else {
+                    @for (col of section.columns; track col.field) {
+                      <span>
+                        {{ col.label }}:
+                        @if (cellContext(row[col.field], col.type); as ctx) {
+                          <xt-render-sub [context]="ctx" />
+                        } @else {
+                          {{ row[col.field] }}
+                        }
+                      </span>
+                    }
+                  }
+                </li>
+              }
+            }
+          </ul>
+        } @else {
+          <table class="xt-report__table">
+            <thead>
+              <tr>
+                @for (col of section.columns; track col.field) {
+                  <th>{{ col.label }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of section.rows; track $index) {
+                @if (row.__groupHeader) {
+                  <tr class="xt-report__group-row">
+                    <td [attr.colspan]="section.columns.length || 1">
+                      <strong>{{ row.__label }}</strong>
+                      @if (row.__summaryItems; as items) {
+                        <span class="xt-report__group-summary">
+                          @for (item of items; track $index) {
+                            <span class="xt-report__group-summary-item">
+                              {{ item.label }}:
+                              @if (cellContext(item.value, item.type); as ctx) {
+                                <xt-render-sub [context]="ctx" />
+                              } @else {
+                                {{ item.value }}
+                              }
+                            </span>
+                          }
+                        </span>
+                      } @else if (row.__summary) {
+                        <span class="xt-report__group-summary">{{ row.__summary }}</span>
+                      }
+                    </td>
+                  </tr>
+                } @else {
+                  <tr class="xt-report__detail-row">
+                    @for (col of section.columns; track col.field) {
+                      <td>
+                        @if (cellContext(row[col.field], col.type); as ctx) {
+                          <xt-render-sub [context]="ctx" />
+                        } @else {
+                          {{ row[col.field] }}
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    } @empty {
+      <p class="xt-report__status">No sections defined</p>
+    }
+  </section>
+}

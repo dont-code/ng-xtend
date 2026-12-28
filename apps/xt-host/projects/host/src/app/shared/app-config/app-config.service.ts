@@ -186,15 +186,7 @@ export class AppConfigService {
           const jsonDef=JSON.parse(options.params.projectDefinition);
           return Promise.resolve(jsonDef);
         } else if (options.params.projectName!=null) {
-          let projectUrl = options.params.projectUrl;
-          if (projectUrl==null) {
-            projectUrl='assets/projects/'+encodeURIComponent (options.params.projectName)+'.json';
-          } else {
-            projectUrl = new URL (options.params.projectName, projectUrl.endsWith('/')?projectUrl:projectUrl+'/').toString();
-          }
-          return fetch(projectUrl).then ((response) => {
-            return response.json();
-          });
+          return this.loadProject(options.params.projectName, options.params.projectUrl);
         }else {
           return Promise.reject('No project name to load');
         }
@@ -203,6 +195,38 @@ export class AppConfigService {
       }
     }
   });
+
+  protected async loadProject(projectName: string, projectApiUrl?: string): Promise<any> {
+    const fromApi = projectApiUrl ? await this.loadProjectFromApi(projectName, projectApiUrl) : undefined;
+    return fromApi ?? this.loadProjectFromFile(projectName);
+  }
+
+  protected async loadProjectFromApi(projectName: string, projectApiUrl: string): Promise<any | undefined> {
+    try {
+      const projectUrl = new URL(encodeURIComponent(projectName), projectApiUrl.endsWith('/') ? projectApiUrl : projectApiUrl + '/').toString();
+      const response = await fetch(projectUrl, {headers: {Accept: 'application/json'}});
+      if (response.ok) {
+        const project = await response.json();
+        console.debug("Project read from project API", project);
+        return project;
+      }
+      console.debug("Project API returned", response.status, "for", projectName, "- using local project file");
+    } catch (error) {
+      console.debug("Project API unavailable, using local project file", error);
+    }
+    return undefined;
+  }
+
+  protected async loadProjectFromFile(projectName: string): Promise<any> {
+    const projectUrl = 'assets/projects/' + encodeURIComponent(projectName) + '.json';
+    const response = await fetch(projectUrl, {headers: {Accept: 'application/json'}});
+    if (!response.ok) {
+      throw new Error('Project "' + projectName + '" not found in API or local assets (status ' + response.status + ')');
+    }
+    const project = await response.json();
+    console.debug("Project read from file", project);
+    return project;
+  }
 
   async loadPlugins (config:DcRepositoryModel): Promise< boolean> {
     registerDefaultPlugin(this.resolverService);

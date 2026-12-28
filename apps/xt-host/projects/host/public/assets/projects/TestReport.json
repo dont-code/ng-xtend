@@ -1,0 +1,87 @@
+{
+  "name": "TestReport",
+  "template": false,
+  "description": "Simple test of reports",
+  "content": {
+    "creation": {
+      "type": "Application",
+      "name": "Reports",
+      "entities": [
+        {
+          "from": "",
+          "name": "Versement",
+          "fields": [
+            {
+              "name": "Montant",
+              "type": "number"
+            },
+            {
+              "name": "Qui",
+              "type": "string"
+            },
+            {
+              "type": "date",
+              "name": "Quand"
+            },
+            {
+              "name": "Page de dons",
+              "type": "string"
+            },
+            {
+              "name": "Reçu fiscal?",
+              "type": "boolean"
+            }
+          ]
+        }
+      ],
+      "sharing": {
+        "with": "Dont-code users"
+      },
+      "reports": {
+        "per-year":{
+          "id": "per-year",
+          "source": {
+            "entity": "Versement"
+          },
+          "title": "Dons par année",
+          "sortBy": [
+            {
+              "field": "Quand"
+            }
+          ],
+          "groupBy": [
+            {
+              "field": "Quand",
+              "aggregates": [
+                {
+                  "field": "Montant",
+                  "operation": "Sum"
+                },
+                {
+                  "field": "Montant",
+                  "operation": "Count"
+                }
+              ]
+            }
+          ],
+          "display": {
+            "kind": "table",
+            "columns": [
+              "Montant",
+              "Qui",
+              "Quand"
+            ]
+          }
+        }
+      },
+      "workflows": {
+        "Per Year Report": {
+          "entity": "Versement",
+          "workflow": "report",
+          "report": "per-year"
+        }
+      }
+
+    }
+  }
+}

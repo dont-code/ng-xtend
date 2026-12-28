@@ -146,7 +146,7 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 4205
+            "port": 4207
           }
         }
       }

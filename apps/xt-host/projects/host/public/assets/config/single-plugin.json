@@ -1,0 +1,44 @@
+{
+  "$schema": "https://dont-code.net/schemas/v1/repository-schema.json",
+  "name": "Single Plugin Repository",
+  "description": "Repository letting you test a single plugin.",
+  "storeApiUrl": "https://collinfr.net/dont-code-next/api/data",
+  "projectApiUrl": "https://collinfr.net/dont-code-next/api/project",
+  "documentApiUrl": "https://collinfr.net/dont-code-next/api/documents",
+  "plugins": [
+    {
+      "id": "Report",
+      "display-name": "Report plugin",
+      "version": "1.0.0",
+      "info": {
+        "remote-entry":"http://localhost:4207/remoteEntry.json"
+      },
+      "config": {}
+    },
+    {
+      "id": "Finance",
+      "display-name": "Finance plugin",
+      "version": "1.0.0",
+      "info": {
+        "remote-entry":"https://collinfr.net/dont-code-next/apps/finance-plugin/remoteEntry.json"
+      },
+      "config": {}
+    },    {
+      "id": "International",
+      "display-name": "International plugin",
+      "version": "1.0.0",
+      "info": {
+        "remote-entry":"https://collinfr.net/dont-code-next/apps/intl-plugin/remoteEntry.json"
+      },
+      "config": {}
+    },    {
+      "id": "Web",
+      "display-name": "Web plugin",
+      "version": "1.0.0",
+      "info": {
+        "remote-entry":"https://collinfr.net/dont-code-next/apps/web-plugin/remoteEntry.json"
+      },
+      "config": {}
+    }
+  ]
+}

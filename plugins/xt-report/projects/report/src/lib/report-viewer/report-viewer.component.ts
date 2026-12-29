@@ -200,12 +200,11 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   }
 
   /**
-   * Builds a display context for complex cell values so `<xt-render-sub>` can
+   * Builds a display context for cell values so `<xt-render-sub>` can
    * delegate their presentation to any plugin-registered component.
-   * Returns undefined for primitive values, which are interpolated directly.
    */
   cellContext(value: unknown, type?: string): XtContext<any> | undefined {
-    if (!isComplexValue(value)) return undefined;
+    if( (value==null) && (type==null)) return undefined;
     const valueType = resolvedTypeName(value, type);
     const context = new XtBaseContext<any>('INLINE_VIEW');
     context.setDisplayValue(value, valueType);

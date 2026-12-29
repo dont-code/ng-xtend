@@ -5,11 +5,11 @@
   "content": {
     "creation": {
       "type": "Application",
-      "name": "Agenda",
+      "name": "TestAgenda",
       "entities": {
         "a": {
           "from": "",
-          "name": "Task",
+          "name": "TestTask",
           "fields": {
             "aa": {
               "name": "Text",
@@ -35,7 +35,7 @@
       },
       "workflows": {
         "Agenda": {
-          "entity": "Agenda",
+          "entity": "TestAgenda",
           "workflow": "list-detail",
           "data": {
             "sort": {

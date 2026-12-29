@@ -5,9 +5,9 @@
   "content": {
     "creation": {
       "type": "Application",
-      "name": "Coffee Bean Evaluator",
+      "name": "Test Coffee Bean Evaluator",
       "entities": [ {
-          "name": "Coffee Evaluation",
+          "name": "Test Coffee Evaluation",
           "fields": [{
               "name": "Name",
               "type": "string"
@@ -39,7 +39,7 @@
     },
     "workflows": {
       "Coffees": {
-        "entity": "Coffee Evaluation",
+        "entity": "Test Coffee Evaluation",
         "workflow": "list-detail",
         "data": {
           "sort": {

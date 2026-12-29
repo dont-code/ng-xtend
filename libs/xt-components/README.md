@@ -16,9 +16,10 @@ rendered by `xt-plugin-report`:
 - **filters / sortBy / groupBy / limit** – data transformations, overridable per section.
 - **sortBy[].fieldPart / groupBy.fieldPart / display.columns[].fieldPart** –
   `ReportFieldPart.Year | Month | Week | Day` for UTC-chronological date parts
-  (`2026`, `2026-03`, `2026-W12`, `2026-03-15`); grouping and table/list cells
-  then show that part instead of the full value. (`datePart` remains as a
-  deprecated alias.)
+  (`2026`, `2026-03`, `2026-W12`, `2026-03-15`). `sortBy` and `groupBy` use it
+  for sorting and group headers; detail rows keep the real value unless the
+  display field itself declares `fieldPart`. (`datePart` remains as a deprecated
+  alias.)
 - **groupBy.headerRows** – for tables/lists, render each group as a bold header
   row (with aggregate summary) followed by the group's detail rows.
 

@@ -194,7 +194,10 @@ describe('ReportViewerComponent complex xt-type values', () => {
     expect(ctx?.valueType).toBe('test-money-amount');
     expect(ctx?.displayValue()).toEqual(value);
     expect(ctx?.displayMode).toBe('INLINE_VIEW');
-    expect(viewer.cellContext(120)).toBeUndefined();
+    // Simple types also get a context so xt-render-sub can delegate to the
+    // registered primitive/date renderers.
+    expect(viewer.cellContext(120)?.displayValue()).toBe(120);
+    expect(viewer.cellContext(null)).toBeUndefined();
     expect(viewer.cellContext(value, 'test-money-amount')?.valueType).toBe('test-money-amount');
   });
 
@@ -286,7 +289,7 @@ describe('ReportViewerComponent fieldPart grouping', () => {
       true,
     );
     const quandColumn = columns.find((c: any) => c.field === 'Quand');
-    expect(quandColumn.fieldPart).toBe(ReportFieldPart.Year);
+    expect(quandColumn.fieldPart).toBeUndefined();
     expect(rows[0]).toMatchObject({
       __groupHeader: true,
       __label: '2026',
@@ -294,9 +297,9 @@ describe('ReportViewerComponent fieldPart grouping', () => {
       'Count:Montant': 2,
       __summary: 'Sum of Montant: 145 · Count of Montant: 2',
     });
-    // Detail rows show the in-line year instead of the full date.
-    expect(viewer.columnDisplayValue(rows[1], quandColumn)).toBe('2026');
-    expect(viewer.columnDisplayValue(rows[3], quandColumn)).toBe('2027');
+    // Group headers use the year part, detail rows keep the real date.
+    expect(viewer.columnDisplayValue(rows[1], quandColumn)).toBe('2026-01-12T10:00:00Z');
+    expect(viewer.columnDisplayValue(rows[4], quandColumn)).toBe('2027-03-09T10:00:00Z');
   });
 
   it('appends group and aggregate columns for summary tables with plain string columns', () => {
@@ -317,14 +320,15 @@ describe('ReportViewerComponent fieldPart grouping', () => {
     expect(columns.map((c: any) => [c.field, c.fieldPart ?? null])).toEqual([
       ['Montant', null],
       ['Qui', null],
-      ['Quand', ReportFieldPart.Year],
+      ['Quand', null],
       ['Sum of Montant', null],
     ]);
+    // Summary rows already carry the year bucket in the grouped field.
     expect(viewer.columnDisplayValue(rows[0], columns[2])).toBe('2026');
     expect(viewer.columnDisplayValue(rows[0], columns[3])).toBe(145);
   });
 
-  it('shows the in-line year in detail rows of a grouped table with headerRows', () => {
+  it('shows the real date in detail rows of a grouped table with headerRows', () => {
     const groupBy: ReportGroupBy = {
       field: 'Quand',
       fieldPart: ReportFieldPart.Year,
@@ -347,11 +351,18 @@ describe('ReportViewerComponent fieldPart grouping', () => {
       true,
     );
     const quand = columns.find((c: any) => c.field === 'Quand');
-    expect(quand.fieldPart).toBe(ReportFieldPart.Year);
+    expect(quand.fieldPart).toBeUndefined();
     expect(rows.map((r: any) => r.__groupHeader === true)).toEqual([true, false, false, true, false]);
-    expect(viewer.columnDisplayValue(rows[1], quand)).toBe('2026');
-    expect(viewer.columnDisplayValue(rows[4], quand)).toBe('2027');
+    expect(rows[0].__label).toBe('2026');
+    expect(viewer.columnDisplayValue(rows[1], quand)).toBe('2026-01-12T10:00:00Z');
+    expect(viewer.columnDisplayValue(rows[4], quand)).toBe('2027-03-09T10:00:00Z');
     expect(rows[0].__summaryItems[0].value).toBe(145);
+  });
+
+  it('still honors an explicit fieldPart on a display column', () => {
+    const column = { field: 'Quand', label: 'Année', fieldPart: ReportFieldPart.Year };
+    expect(viewer.columnDisplayValue(DATE_ROWS[0], column)).toBe('2026');
+    expect(viewer.columnCellContext(DATE_ROWS[0], column)?.displayValue()).toBe('2026');
   });
 
   it('renders complex summary aggregates via xt-render-sub in summary tables', () => {

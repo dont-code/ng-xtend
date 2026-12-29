@@ -522,12 +522,14 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
       fields?.map((entry) => {
         // Tolerate plain field names in JSON project configurations.
         const c = typeof entry === 'string' ? { field: entry } : entry;
-        const group = groupSpecs.find((spec) => spec.field === c.field);
         return {
           field: c.field,
           label: c.label ?? c.field,
           format: c.format,
-          fieldPart: c.fieldPart ?? (group != null ? fieldPartOf(group) : undefined),
+          // Only an explicit fieldPart on the display column truncates cell
+          // values; groupBy.fieldPart applies to group keys/headers only, so
+          // detail rows keep showing the real date via the registered renderer.
+          fieldPart: c.fieldPart,
           type: this.fieldType(c.field, sourceType, c.type),
         };
       }) ?? this.defaultColumns(rows, sourceType);
@@ -546,7 +548,6 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
           addColumn({
             field: spec.field,
             label: spec.label ?? spec.field,
-            fieldPart: part,
             type: this.fieldType(spec.field, sourceType, spec.type),
           });
         }

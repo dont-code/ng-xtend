@@ -11,6 +11,7 @@ import {
 } from 'dc-workflow';
 import {
   ReportDefinition,
+  XtPluginRegistry,
   StoreSupport,
   XtBaseContext,
   XtResolverService,
@@ -42,6 +43,12 @@ xtTypeManager().addRootType('wf-money', { numericField: 'amount' }, new MoneyHan
 })
 class WfMoneyCellComponent extends XtSimpleComponent<any> {}
 
+@Component({
+  selector: 'xt-wf-primitive',
+  template: `{{ displayValue() }}`,
+})
+class WfPrimitiveCellComponent extends XtSimpleComponent<any> {}
+
 const ROWS = [
   { product: 'Keyboard', amount: { amount: 120, currency: 'EUR' } },
   { product: 'Mouse', amount: { amount: 45, currency: 'EUR' } },
@@ -56,8 +63,25 @@ const REPORT: ReportDefinition<any> = {
   },
 };
 
+function registerPrimitiveCells(resolver: XtResolverService) {
+  resolver.registerPlugin({
+    name: 'Test Primitive Plugin',
+    components: [
+      {
+        componentName: 'WfPrimitiveCell',
+        componentClass: WfPrimitiveCellComponent,
+        typesHandled: [
+          XtPluginRegistry.ANY_PRIMITIVE_TYPE,
+          'string', 'number', 'boolean', 'date', 'time', 'date-time',
+        ],
+      },
+    ],
+  });
+}
+
 function configure(resolver: XtResolverService) {
   registerReportPlugin(resolver);
+  registerPrimitiveCells(resolver);
   resolver.registerPlugin({
     name: 'Test Money Plugin',
     components: [
@@ -124,6 +148,7 @@ describe('Report workflow', () => {
 describe('ReportViewerComponent data input', () => {
   it('renders raw rows from the context value field without a store manager', async () => {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    registerPrimitiveCells(TestBed.inject(XtResolverService));
     const ctx = new XtBaseContext<any>('FULL_VIEW');
     ctx.setDisplayValue(ROWS, 'report');
 

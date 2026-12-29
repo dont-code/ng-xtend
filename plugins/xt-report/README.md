@@ -81,9 +81,11 @@ Host applications expose their project configuration by providing
 - Field granularity: `sortBy[].fieldPart`, `groupBy.fieldPart` and
   `display.columns[].fieldPart` (or `fields[].fieldPart`) accept
   `ReportFieldPart.Year | Month | Week | Day` on date fields (UTC parts:
-  `2026`, `2026-03`, `2026-W12`, `2026-03-15`). Groups and table/list cells
-  show the selected part instead of the full value. The legacy `datePart` name
-  is still accepted for compatibility.
+  `2026`, `2026-03`, `2026-W12`, `2026-03-15`). `sortBy`/`groupBy` use it for
+  sorting and group headers (e.g. `2026`), while detail rows display the real
+  date through the registered renderer unless the display field explicitly
+  declares `fieldPart`. The legacy `datePart` name is still accepted for
+  compatibility.
 - Group header rows: `groupBy.headerRows: true` renders each group in a bold
   header row with its aggregate summary, followed by the group's detail rows.
 - JSON project configurations may use plain field names in `display.columns` /

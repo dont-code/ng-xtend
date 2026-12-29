@@ -1,7 +1,12 @@
 import '@angular/compiler';
 import { describe, expect, it } from 'vitest';
 import { AbstractTypeHandler, SpecialFields, xtTypeManager } from 'xt-type';
-import { ReportAggregateOperation, ReportGroupBy, ReportSortDirection } from 'xt-components';
+import {
+  ReportAggregateOperation,
+  ReportFieldPart,
+  ReportGroupBy,
+  ReportSortDirection,
+} from 'xt-components';
 import { ReportViewerComponent } from './report-viewer.component';
 
 class TestMoneyAmountHandler extends AbstractTypeHandler<any> {
@@ -207,5 +212,133 @@ describe('ReportViewerComponent complex xt-type values', () => {
       ],
     );
     expect(data.datasets[0].data).toEqual([165, 500]);
+  });
+});
+
+describe('ReportViewerComponent fieldPart grouping', () => {
+  const DATE_ROWS = [
+    { Quand: '2026-01-12T10:00:00Z', Montant: 100, Qui: 'Alice' },
+    { Quand: '2026-01-25T10:00:00Z', Montant: 45, Qui: 'Bob' },
+    { Quand: '2027-03-09T10:00:00Z', Montant: 200, Qui: 'Carol' },
+  ];
+
+  it('displays the in-line part value (e.g. year) in grouped rows instead of the full date', () => {
+    const groupBy: ReportGroupBy = {
+      field: 'Quand',
+      fieldPart: ReportFieldPart.Year,
+      aggregates: [{ field: 'Montant', operation: ReportAggregateOperation.Sum, label: 'Total' }],
+    };
+    const result = viewer.prepareRows(
+      DATE_ROWS,
+      [],
+      [],
+      [{ field: 'Quand', fieldPart: ReportFieldPart.Year, direction: ReportSortDirection.Ascending }],
+      groupBy,
+    );
+    expect(result.map((row: any) => row.__label)).toEqual(['2026', '2027']);
+    expect(result.map((row: any) => row.Quand)).toEqual(['2026', '2027']);
+    expect(result.map((row: any) => row['Sum:Montant'])).toEqual([145, 200]);
+  });
+
+  it('accepts legacy datePart and plain string column names', () => {
+    const groupBy: ReportGroupBy = {
+      field: 'Quand',
+      datePart: ReportFieldPart.Month,
+      aggregates: [{ field: 'Montant', operation: ReportAggregateOperation.Count, label: 'Count' }],
+    };
+    const result = viewer.prepareRows(DATE_ROWS, [], [], [], groupBy);
+    expect(result.map((row: any) => row.__label)).toEqual(['2026-01', '2027-03']);
+
+    const columns = viewer.columnsFor(
+      { kind: 'table', columns: ['Montant', 'Quand'] },
+      DATE_ROWS,
+    );
+    expect(columns).toEqual([
+      { field: 'Montant', label: 'Montant', format: undefined, type: undefined, fieldPart: undefined },
+      { field: 'Quand', label: 'Quand', format: undefined, type: undefined, fieldPart: undefined },
+    ]);
+  });
+
+  it('supports the array-shaped groupBy and string columns from JSON project configs', () => {
+    const groupBy: any = [
+      {
+        field: 'Quand',
+        fieldPart: ReportFieldPart.Year,
+        headerRows: true,
+        aggregates: [
+          { field: 'Montant', operation: 'Sum' },
+          { field: 'Montant', operation: 'count' },
+        ],
+      },
+    ];
+    const rows = viewer.prepareRows(
+      DATE_ROWS,
+      [],
+      [],
+      [{ field: 'Quand', fieldPart: ReportFieldPart.Year }],
+      groupBy,
+    );
+    const columns = viewer.columnsFor(
+      { kind: 'table', columns: ['Montant', 'Qui', 'Quand'] },
+      rows,
+      undefined,
+      viewer.groupSpecs(groupBy),
+      true,
+    );
+    const quandColumn = columns.find((c: any) => c.field === 'Quand');
+    expect(quandColumn.fieldPart).toBe(ReportFieldPart.Year);
+    expect(rows[0]).toMatchObject({
+      __groupHeader: true,
+      __label: '2026',
+      'Sum:Montant': 145,
+      'Count:Montant': 2,
+      __summary: 'Sum of Montant: 145 · Count of Montant: 2',
+    });
+    // Detail rows show the in-line year instead of the full date.
+    expect(viewer.columnDisplayValue(rows[1], quandColumn)).toBe('2026');
+    expect(viewer.columnDisplayValue(rows[3], quandColumn)).toBe('2027');
+  });
+
+  it('appends group and aggregate columns for summary tables with plain string columns', () => {
+    const groupBy: any = {
+      field: 'Quand',
+      fieldPart: ReportFieldPart.Year,
+      aggregates: [{ field: 'Montant', operation: ReportAggregateOperation.Sum }],
+    };
+    const rows = viewer.prepareRows(DATE_ROWS, [], [], [], groupBy);
+    const specs = viewer.groupSpecs(groupBy);
+    const columns = viewer.columnsFor(
+      { kind: 'table', columns: ['Montant', 'Qui', 'Quand'] },
+      rows,
+      undefined,
+      specs,
+      false,
+    );
+    expect(columns.map((c: any) => [c.field, c.fieldPart ?? null])).toEqual([
+      ['Montant', null],
+      ['Qui', null],
+      ['Quand', ReportFieldPart.Year],
+      ['Sum of Montant', null],
+    ]);
+    expect(viewer.columnDisplayValue(rows[0], columns[2])).toBe('2026');
+    expect(viewer.columnDisplayValue(rows[0], columns[3])).toBe(145);
+  });
+
+  it('renders complex summary aggregates via xt-render-sub in summary tables', () => {
+    const money = (amount: number) => ({ amount, currency: 'EUR' });
+    const rows = viewer.prepareRows(
+      [{ category: 'Hardware', amount: money(120) }, { category: 'Hardware', amount: money(45) }],
+      [],
+      [],
+      [],
+      {
+        field: 'category',
+        aggregates: [{ field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' }],
+      },
+    );
+    const column = { field: 'Total', label: 'Total', type: 'test-money-amount' };
+    expect(rows[0].Total).toBe(165);
+    expect(viewer.columnDisplayValue(rows[0], column)).toBe('165 EUR');
+    expect(viewer.columnCellContext(rows[0], column)?.valueType).toBe('test-money-amount');
   });
 });

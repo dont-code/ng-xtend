@@ -14,8 +14,11 @@ rendered by `xt-plugin-report`:
 - **source** – store entity (and optional provider name) plus base filters.
 - **display** (single view) or **sections[]** (multiple tables, lists and charts).
 - **filters / sortBy / groupBy / limit** – data transformations, overridable per section.
-- **sortBy[].datePart / groupBy.datePart** – `ReportDatePart.Year | Month | Week | Day`
-  for UTC-chronological date buckets (`2026`, `2026-03`, `2026-W12`, `2026-03-15`).
+- **sortBy[].fieldPart / groupBy.fieldPart / display.columns[].fieldPart** –
+  `ReportFieldPart.Year | Month | Week | Day` for UTC-chronological date parts
+  (`2026`, `2026-03`, `2026-W12`, `2026-03-15`); grouping and table/list cells
+  then show that part instead of the full value. (`datePart` remains as a
+  deprecated alias.)
 - **groupBy.headerRows** – for tables/lists, render each group as a bold header
   row (with aggregate summary) followed by the group's detail rows.
 

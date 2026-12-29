@@ -8,20 +8,26 @@ export enum ReportSortDirection {
 }
 
 /**
- * Date granularity used when sorting or grouping on a date field.
+ * Granularity used when sorting or grouping by a part of a field's value.
  *
- * Values are formatted in UTC and are chronologically sortable as strings:
+ * Currently supports date fields; values are formatted in UTC and are
+ * chronologically sortable as strings:
  * - Year: `2026`
  * - Month: `2026-03`
  * - Week: `2026-W12` (ISO week-numbering year and week)
  * - Day: `2026-03-15`
  */
-export enum ReportDatePart {
+export enum ReportFieldPart {
   Year = 'Year',
   Month = 'Month',
   Week = 'Week',
   Day = 'Day',
 }
+
+/** @deprecated Use `ReportFieldPart` instead. */
+export const ReportDatePart = ReportFieldPart;
+/** @deprecated Use `ReportFieldPart` instead. */
+export type ReportDatePart = ReportFieldPart;
 
 /**
  * Sort specification for a single field.
@@ -31,8 +37,10 @@ export interface ReportSort<T = Record<string, unknown>> {
   field: keyof T & string;
   /** Sort direction. Defaults to Ascending when omitted. */
   direction?: ReportSortDirection;
-  /** When `field` holds dates, sort by this date part instead of the full value. */
-  datePart?: ReportDatePart;
+  /** Sort by this part of `field` (e.g. Year/Month/Week/Day for dates) instead of the full value. */
+  fieldPart?: ReportFieldPart;
+  /** @deprecated Use `fieldPart` instead. */
+  datePart?: ReportFieldPart;
   /** Optional xt-type name of `field` (for complex types such as `money-amount`). */
   type?: string;
 }
@@ -105,8 +113,10 @@ export enum ReportGroupShow {
 export interface ReportGroupBy<T = Record<string, unknown>> {
   /** Field to group rows by. */
   field: keyof T & string;
-  /** When `field` holds dates, group rows by this date part (year/month/week/day). */
-  datePart?: ReportDatePart;
+  /** Group by this part of `field` (e.g. Year/Month/Week/Day for dates) instead of the full value. */
+  fieldPart?: ReportFieldPart;
+  /** @deprecated Use `fieldPart` instead. */
+  datePart?: ReportFieldPart;
   /**
    * Optional xt-type name of `field`. Complex types are grouped using their
    * `AbstractTypeHandler.numberToCalculate()` numeric value.
@@ -146,9 +156,14 @@ export interface ReportField<T = Record<string, unknown>> {
   label?: string;
   /** Optional formatting hint (e.g. 'currency', 'date', 'percent', or a custom id). */
   format?: string;
+  /** Display only this part of `field` (e.g. Year/Month/Week/Day for dates). */
+  fieldPart?: ReportFieldPart;
   /** Optional xt-type name of `field` (for complex types such as `money-amount`). */
   type?: string;
 }
+
+/** Field entry in a display configuration: a `ReportField` or a plain field name. */
+export type ReportFieldEntry<T = Record<string, unknown>> = ReportField<T> | (keyof T & string);
 
 /**
  * Display configuration for a list presentation.
@@ -156,7 +171,7 @@ export interface ReportField<T = Record<string, unknown>> {
 export interface ReportListDisplay<T = Record<string, unknown>> {
   kind: 'list';
   /** Fields to display. When omitted, the source/default fields are used. */
-  fields?: ReportField<T>[];
+  fields?: ReportFieldEntry<T>[];
   /** Optional field used as the primary item label. */
   titleField?: keyof T & string;
 }
@@ -167,7 +182,7 @@ export interface ReportListDisplay<T = Record<string, unknown>> {
 export interface ReportTableDisplay<T = Record<string, unknown>> {
   kind: 'table';
   /** Columns to display, in order. When omitted, the source/default fields are used. */
-  columns?: ReportField<T>[];
+  columns?: ReportFieldEntry<T>[];
 }
 
 /**
@@ -258,7 +273,7 @@ export interface ReportSection<T = Record<string, unknown>> {
   /** Section-specific sort order (falls back to the report's sortBy). */
   sortBy?: ReportSort<T>[];
   /** Section-specific grouping (falls back to the report's groupBy). */
-  groupBy?: ReportGroupBy<T>;
+  groupBy?: ReportGroupBy<T> | ReportGroupBy<T>[];
   /** Section-specific maximum number of rows/items (falls back to the report's limit). */
   limit?: number;
 }
@@ -279,8 +294,8 @@ export interface ReportDefinitionBase<T = Record<string, unknown>> {
   filters?: ReportFilter<T>[];
   /** Default sort order applied to the report results. */
   sortBy?: ReportSort<T>[];
-  /** Default grouping applied to the report results. */
-  groupBy?: ReportGroupBy<T>;
+  /** Default grouping applied to the report results (one or more grouping levels). */
+  groupBy?: ReportGroupBy<T> | ReportGroupBy<T>[];
   /** Default maximum number of rows/items to return. */
   limit?: number;
 }

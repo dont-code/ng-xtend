@@ -1,7 +1,7 @@
 import { Component, computed, effect, OnInit, inject, signal } from '@angular/core';
 import {
   ReportAggregateOperation,
-  ReportDatePart,
+  ReportFieldPart,
   ReportDefinition,
   ReportGraphType,
   ReportSortDirection,
@@ -164,11 +164,11 @@ export class ReportTestComponent implements OnInit {
           {
             title: `Sales by month (${chartType} chart)`,
             sortBy: [
-              { field: 'date', datePart: ReportDatePart.Month, direction: ReportSortDirection.Ascending },
+              { field: 'date', fieldPart: ReportFieldPart.Month, direction: ReportSortDirection.Ascending },
             ],
             groupBy: {
               field: 'date',
-              datePart: ReportDatePart.Month,
+              fieldPart: ReportFieldPart.Month,
               aggregates: [
                 { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
               ],
@@ -223,11 +223,11 @@ export class ReportTestComponent implements OnInit {
         ...base,
         title: `Sales by month (${chartType} chart)`,
         sortBy: [
-          { field: 'date', datePart: ReportDatePart.Month, direction: ReportSortDirection.Ascending },
+          { field: 'date', fieldPart: ReportFieldPart.Month, direction: ReportSortDirection.Ascending },
         ],
         groupBy: {
           field: 'date',
-          datePart: ReportDatePart.Month,
+          fieldPart: ReportFieldPart.Month,
           aggregates: [
             { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
             { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
@@ -269,7 +269,7 @@ export class ReportTestComponent implements OnInit {
         title: 'Sales grouped by category',
         sortBy: [
           { field: 'category', direction: ReportSortDirection.Ascending },
-          { field: 'date', datePart: ReportDatePart.Day, direction: ReportSortDirection.Descending },
+          { field: 'date', fieldPart: ReportFieldPart.Day, direction: ReportSortDirection.Descending },
         ],
         groupBy: {
           field: 'category',
@@ -286,7 +286,7 @@ export class ReportTestComponent implements OnInit {
     return {
       ...base,
       title: 'Sales table',
-      sortBy: [{ field: 'date', datePart: ReportDatePart.Day, direction: ReportSortDirection.Descending }],
+      sortBy: [{ field: 'date', fieldPart: ReportFieldPart.Day, direction: ReportSortDirection.Descending }],
       display: tableDisplay,
     };
   }

@@ -78,12 +78,17 @@ Host applications expose their project configuration by providing
 - Sorting: multi-field `report.sortBy` with ascending/descending direction.
 - Grouping & aggregation: `report.groupBy` with `Count`, `Sum`, `Average`,
   `Minimum`, `Maximum` (results also exposed as `${Operation}:${field}` keys for charts).
-- Date granularity: `sortBy[].datePart` and `groupBy.datePart` accept
-  `ReportDatePart.Year | Month | Week | Day` on date fields (UTC buckets:
-  `2026`, `2026-03`, `2026-W12`, `2026-03-15`); groups replace the date field
-  value with the bucket so tables and charts display it directly.
+- Field granularity: `sortBy[].fieldPart`, `groupBy.fieldPart` and
+  `display.columns[].fieldPart` (or `fields[].fieldPart`) accept
+  `ReportFieldPart.Year | Month | Week | Day` on date fields (UTC parts:
+  `2026`, `2026-03`, `2026-W12`, `2026-03-15`). Groups and table/list cells
+  show the selected part instead of the full value. The legacy `datePart` name
+  is still accepted for compatibility.
 - Group header rows: `groupBy.headerRows: true` renders each group in a bold
   header row with its aggregate summary, followed by the group's detail rows.
+- JSON project configurations may use plain field names in `display.columns` /
+  `display.fields`, and `groupBy` may be an object or an array of grouping
+  specifications.
 - Display: `list` (optional `titleField`), `table` (`columns`), and `graph`
   (`bar`, `line`, `pie`, `donut`, `area`, `scatter` via Chart.js).
 - Multiple tables/charts: either a single `display` or `sections[]`, where each

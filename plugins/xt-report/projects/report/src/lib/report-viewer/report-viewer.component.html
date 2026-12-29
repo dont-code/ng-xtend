@@ -60,10 +60,10 @@
                       @if (col.field !== titleField) {
                         <span class="xt-report__list-item-field">
                           {{ col.label }}:
-                          @if (cellContext(row[col.field], col.type); as ctx) {
+                          @if (columnCellContext(row, col); as ctx) {
                             <xt-render-sub [context]="ctx" />
                           } @else {
-                            {{ row[col.field] }}
+                            {{ columnDisplayValue(row, col) }}
                           }
                         </span>
                       }
@@ -72,10 +72,10 @@
                     @for (col of section.columns; track col.field) {
                       <span>
                         {{ col.label }}:
-                        @if (cellContext(row[col.field], col.type); as ctx) {
+                        @if (columnCellContext(row, col); as ctx) {
                           <xt-render-sub [context]="ctx" />
                         } @else {
-                          {{ row[col.field] }}
+                          {{ columnDisplayValue(row, col) }}
                         }
                       </span>
                     }
@@ -121,10 +121,10 @@
                   <tr class="xt-report__detail-row">
                     @for (col of section.columns; track col.field) {
                       <td>
-                        @if (cellContext(row[col.field], col.type); as ctx) {
+                        @if (columnCellContext(row, col); as ctx) {
                           <xt-render-sub [context]="ctx" />
                         } @else {
-                          {{ row[col.field] }}
+                          {{ columnDisplayValue(row, col) }}
                         }
                       </td>
                     }

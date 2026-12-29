@@ -46,12 +46,14 @@
           "title": "Dons par année",
           "sortBy": [
             {
-              "field": "Quand"
+              "field": "Quand",
+              "fieldPart": "Year"
             }
           ],
           "groupBy": {
             "field": "Quand",
-            "datePart": "",
+            "fieldPart": "Year",
+            "headerRows": true,
             "aggregates": [
               {
                 "field": "Montant",

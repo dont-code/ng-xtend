@@ -324,6 +324,36 @@ describe('ReportViewerComponent fieldPart grouping', () => {
     expect(viewer.columnDisplayValue(rows[0], columns[3])).toBe(145);
   });
 
+  it('shows the in-line year in detail rows of a grouped table with headerRows', () => {
+    const groupBy: ReportGroupBy = {
+      field: 'Quand',
+      fieldPart: ReportFieldPart.Year,
+      headerRows: true,
+      aggregates: [{ field: 'Montant', operation: ReportAggregateOperation.Sum }],
+    };
+    const rows = viewer.prepareRows(
+      DATE_ROWS,
+      [],
+      [],
+      [{ field: 'Quand', fieldPart: ReportFieldPart.Year }],
+      groupBy,
+    );
+    const specs = viewer.groupSpecs(groupBy);
+    const columns = viewer.columnsFor(
+      { kind: 'table', columns: [{ field: 'Montant' }, { field: 'Qui' }, { field: 'Quand' }] },
+      rows,
+      undefined,
+      specs,
+      true,
+    );
+    const quand = columns.find((c: any) => c.field === 'Quand');
+    expect(quand.fieldPart).toBe(ReportFieldPart.Year);
+    expect(rows.map((r: any) => r.__groupHeader === true)).toEqual([true, false, false, true, false]);
+    expect(viewer.columnDisplayValue(rows[1], quand)).toBe('2026');
+    expect(viewer.columnDisplayValue(rows[4], quand)).toBe('2027');
+    expect(rows[0].__summaryItems[0].value).toBe(145);
+  });
+
   it('renders complex summary aggregates via xt-render-sub in summary tables', () => {
     const money = (amount: number) => ({ amount, currency: 'EUR' });
     const rows = viewer.prepareRows(

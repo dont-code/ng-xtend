@@ -13,7 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ApplicationModelManagerService } from '../application-model-manager/application-model-manager.service';
 import { XtStoreManagerService } from 'xt-store';
 import { XtApiStoreProvider, XtMemoryStoreProvider } from 'xt-store';
-import { XtResolverService } from 'xt-components';
+import { XT_PROJECT_TYPE, XtBaseContext, XtResolverService } from 'xt-components';
 import { ErrorHandlerService } from '../error-handler/error-handler.service';
 
 @Component({
@@ -86,11 +86,18 @@ export class ProjectLoadComponent implements OnInit {
           this.resolver.resolvePendingReferences();
         }
 
-        // Open the first plugin-provided action item; the host does not choose
+        // All plug-ins are loaded and registered: let them calculate the
+        // actions (menus) available for the 'project' type and its content.
+        const projectContext = new XtBaseContext('FULL_VIEW')
+          .setDisplayValue(this.appMgr.getModel(), XT_PROJECT_TYPE);
+        const actions = this.resolver.possibleActions(projectContext);
+        this.appMgr.setActions(actions);
+
+        // Open the first plugin-provided action; the host does not decide
         // which workflows or reports are offered for the project.
-        const firstAction = this.appMgr.actionItems()[0];
+        const firstAction = actions[0];
         if (firstAction != null)
-          return this.router.navigate(['action', firstAction.id]);
+          return this.router.navigate(['action', firstAction.name]);
       }
       return Promise.resolve(false);
   })

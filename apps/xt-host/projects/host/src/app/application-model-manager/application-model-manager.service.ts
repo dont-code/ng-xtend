@@ -8,7 +8,7 @@ import {
 import { XtTypeDetail, XtTypeInfo, XtTypeReference } from 'xt-type';
 import { Title } from '@angular/platform-browser';
 import { DcProjectConfiguration, DcWorkflowModel } from 'dc-workflow';
-import { ReportDefinition, XT_PROJECT_TYPE, XtActionItem, XtResolverService } from 'xt-components';
+import { ReportDefinition, XtAction } from 'xt-components';
 
 @Injectable({
   providedIn: 'root'
@@ -16,13 +16,12 @@ import { ReportDefinition, XT_PROJECT_TYPE, XtActionItem, XtResolverService } fr
 export class ApplicationModelManagerService {
 
   titleMgr = inject (Title);
-  protected resolver = inject (XtResolverService);
 
   protected model:DcApplicationModel|null = null;
 
   entityNames = signal<string[]>([]);
-  /** Action items calculated by plugins for the `'project'` type (the project definition is the value). */
-  actionItems = signal<XtActionItem[]>([]);
+  /** Actions calculated by plugins for the `'project'` type (the project definition is the value). */
+  actions = signal<XtAction<any>[]>([]);
   projectTitle = signal<string>("Test");
 
   constructor() { }
@@ -48,9 +47,6 @@ export class ApplicationModelManagerService {
     }else {
       this.entityNames.set([]);
     }
-    // The host never decides what menu to display: plugins calculate the
-    // action items for the 'project' type from the project definition itself.
-    this.actionItems.set(this.resolver.listActionItemsFor(XT_PROJECT_TYPE, this.model));
     if (this.model?.name!=null) {
       this.projectTitle.set(this.model.name);
       this.titleMgr.setTitle(this.model.name);
@@ -61,20 +57,14 @@ export class ApplicationModelManagerService {
     return this.model;
   }
 
-  /** Finds the action item calculated for the given id. */
-  getActionItem (id:string): XtActionItem|undefined {
-    return this.findActionItem(this.actionItems(), id);
+  /** Stores the actions calculated by `XtResolverService.possibleActions` for the project. */
+  setActions (actions: XtAction<any>[]) {
+    this.actions.set(actions);
   }
 
-  protected findActionItem(items: XtActionItem[], id: string): XtActionItem|undefined {
-    for (const item of items) {
-      if (item.id === id) return item;
-      if (item.items != null) {
-        const found = this.findActionItem(item.items, id);
-        if (found != null) return found;
-      }
-    }
-    return undefined;
+  /** Finds the action calculated for the given name. */
+  getAction (name:string): XtAction<any>|undefined {
+    return this.actions().find(action => action.name === name);
   }
 
   getDefaultSharing (): string | undefined {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, output } from '@a
 import { ApplicationModelManagerService } from '../application-model-manager/application-model-manager.service';
 import { Menu } from '@openng/optimus-ui/menu';
 import { MenuItem } from '@openng/optimus-ui/api';
-import { XtActionItem } from 'xt-components';
+import { XtAction } from 'xt-components';
 
 @Component({
   selector: 'app-host-menu',
@@ -17,17 +17,16 @@ export class HostMenuComponent {
   appMgr = inject(ApplicationModelManagerService);
   menuClick= output();
 
-  /** Converts the plugin-provided action items into menu entries; no menu logic lives in the host. */
-  menus= computed<MenuItem[]> (() => this.toMenuItems(this.appMgr.actionItems()));
+  /** Converts the plugin-provided actions into menu entries; no menu logic lives in the host. */
+  menus= computed<MenuItem[]> (() => this.toMenuItems(this.appMgr.actions()));
 
-  protected toMenuItems(items: XtActionItem[]): MenuItem[] {
-    return items.map(item => ({
-      label: item.label,
-      icon: item.icon,
-      title: item.description,
-      disabled: item.disabled,
-      routerLink: item.routerLink ?? ['action', item.id],
-      items: item.items != null ? this.toMenuItems(item.items) : undefined
+  protected toMenuItems(actions: XtAction<any>[]): MenuItem[] {
+    return actions.map(action => ({
+      label: action.info.label ?? action.name,
+      icon: action.info.icon ?? action.info.iconUrl,
+      title: action.info.description,
+      disabled: !action.enabled(),
+      routerLink: action.info.routerLink ?? ['action', action.name]
     }));
   }
 

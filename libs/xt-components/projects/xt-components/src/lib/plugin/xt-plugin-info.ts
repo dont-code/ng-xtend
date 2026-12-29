@@ -1,7 +1,7 @@
 import { XtTypeInfo } from 'xt-type';
 import { XtOutputType } from '../xt-component';
 import { XtWorkflow } from '../workflow/xt-workflow';
-import { XtActionItemProvider } from '../action/xt-action-item';
+import { XtProjectWorkflow } from '../definitions/project-definition';
 
 /** Information about a registered component plugin */
 export type XtComponentInfo<T> = {
@@ -16,7 +16,7 @@ export type XtWorkflowInfo<T extends XtWorkflow> = {
   name: string;
   class: T;
   workflowsHandled: string[];
-  /** Optional icon CSS class used when the workflow is exposed as a menu action item. */
+  /** Optional icon CSS class used when the workflow is exposed as a menu action. */
   icon?: string;
 }
 
@@ -31,7 +31,15 @@ export type XtActionInfo<T> = {
   description: string,
   visible: boolean,
   handlerClass: any,
-  iconUrl?: string
+  iconUrl?: string,
+  /** Text displayed when the action is shown as a menu entry (defaults to its name). */
+  label?: string,
+  /** Icon CSS class used when the action is shown as a menu entry, e.g. `pi pi-list`. */
+  icon?: string,
+  /** Workflow configuration to run when this action is selected. */
+  workflow?: XtProjectWorkflow,
+  /** Optional router link; hosts may derive a link from the action name when omitted. */
+  routerLink?: any[]
 }
 
 /** Information about a registered action handler that groups actions by type */
@@ -54,6 +62,4 @@ export type XtPluginInfo ={
     types?: XtTypeInfo;
     typeHandlers?: XtTypeHandlerInfo<any>[];
     actionHandlers?: XtActionHandlerInfo<any>[];
-    /** Providers calculating the action items (e.g. menu entries) for the declared value types. */
-    actionItems?: XtActionItemProvider<any>[];
 }

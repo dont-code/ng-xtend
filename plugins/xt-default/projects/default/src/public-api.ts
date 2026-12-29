@@ -8,4 +8,4 @@ export * from './lib/category/default-category.component';
 export * from './lib/object-set/default-object-set.component';
 export * from './lib/object-set/carousel-object-set.component';
 export * from './lib/register';
-export * from './lib/project-action-items';
+export * from './lib/project-menu-handler';

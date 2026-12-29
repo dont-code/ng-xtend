@@ -8,8 +8,6 @@ import {
 import { signal, Type } from '@angular/core';
 import { XtComponent } from '../xt-component';
 import { XtWorkflow } from '../workflow/xt-workflow';
-import { XtActionItem, XtActionItemProvider } from '../action/xt-action-item';
-import { XtContext } from '../xt-context';
 
 /**
  * Maintain the list of plugins loaded, with their components and actions
@@ -27,8 +25,6 @@ export class XtPluginRegistry {
     protected workflowRegistry = new Map<string, XtWorkflowInfo<any>> ();
     /** Map of actions registered by type, then by action name */
     protected actionByTypeRegistry = new Map<string, Map<string, XtActionInfo<any>>> ();
-    /** Action item providers registered by each plugin */
-    protected actionItemProvidersByPlugin = new Map<string, XtActionItemProvider<any>[]>();
 
     /** Signal listing all registered component infos */
     listComponents = signal(new Array<XtComponentInfo<any>>());
@@ -94,8 +90,6 @@ export class XtPluginRegistry {
       }
     }
 
-    this.actionItemProvidersByPlugin.set(info.name, info.actionItems ?? []);
-
     // Updates the signal which list all plugins
     this.listPlugins.update((array) => {
           let found=false;
@@ -140,8 +134,6 @@ export class XtPluginRegistry {
           this.workflowRegistry.delete(wfw.name);
         }
       }
-
-      this.actionItemProvidersByPlugin.delete(name);
 
       if (removedComponents.size > 0) this.componentByTypeCache.clear();
 
@@ -341,33 +333,5 @@ export class XtPluginRegistry {
       });
     }
     else return []
-  }
-
-  /**
-   * Lists all action item providers registered for the given value type.
-   * @param type - The value type (e.g. 'project')
-   */
-  listActionItemProviders (type:string): XtActionItemProvider<any>[] {
-    const ret: XtActionItemProvider<any>[] = [];
-    for (const providers of this.actionItemProvidersByPlugin.values()) {
-      for (const provider of providers) {
-        if (provider.typesHandled.includes(type)) ret.push(provider);
-      }
-    }
-    return ret;
-  }
-
-  /**
-   * Calculates all action items for the given context by delegating to the
-   * action item providers registered for its value type.
-   * @param context - Context whose value and valueType are passed to plugins
-   */
-  listActionItems<T> (context:XtContext<T>): XtActionItem[] {
-    if (context.valueType == null) return [];
-    const ret: XtActionItem[] = [];
-    for (const provider of this.listActionItemProviders(context.valueType)) {
-      ret.push(...provider.getActionItems(context));
-    }
-    return ret;
   }
 }

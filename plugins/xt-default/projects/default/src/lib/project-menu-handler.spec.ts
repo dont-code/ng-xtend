@@ -7,7 +7,7 @@ import {
   XtProjectDefinition,
   XtResolverService
 } from 'xt-components';
-import { calculateProjectActionItems, iconForWorkflow } from './project-action-items';
+import { ProjectMenuActionHandler, calculateProjectActions, iconForWorkflow } from './project-menu-handler';
 import { registerDefaultPlugin } from './register';
 
 function projectContext(project: XtProjectDefinition) {
@@ -49,7 +49,7 @@ const PROJECT: XtProjectDefinition = {
   }
 };
 
-describe('calculateProjectActionItems', () => {
+describe('ProjectMenuActionHandler', () => {
   let resolver: XtResolverService;
 
   beforeEach(() => {
@@ -58,37 +58,38 @@ describe('calculateProjectActionItems', () => {
     }).inject(XtResolverService);
   });
 
-  it('creates a default list-detail action item for entities with no list/carousel workflow', () => {
-    const items = calculateProjectActionItems(projectContext(PROJECT));
-    const note = items.find((item) => item.id === 'entity:Note:default');
+  it('creates a default list-detail action for entities with no list/carousel workflow', () => {
+    const actions = calculateProjectActions(projectContext(PROJECT));
+    const note = actions.find((action) => action.name === 'entity:Note:default');
 
     expect(note).toBeDefined();
-    expect(note!.label).toBe('Note');
-    expect(note!.icon).toBe('pi pi-list');
-    expect(note!.workflow).toEqual({ entity: 'Note', workflow: 'list-detail' });
+    expect(note!.info.label).toBe('Note');
+    expect(note!.info.icon).toBe('pi pi-list');
+    expect(note!.info.workflow).toEqual({ entity: 'Note', workflow: 'list-detail' });
+    expect(note!.enabled()).toBe(true);
   });
 
-  it('does not create a default item for entities with a carousel or list-detail workflow', () => {
-    const items = calculateProjectActionItems(projectContext(PROJECT));
+  it('does not create a default action for entities with a carousel or list-detail workflow', () => {
+    const actions = calculateProjectActions(projectContext(PROJECT));
 
-    expect(items.some((item) => item.id === 'entity:Book:default')).toBe(false);
-    expect(items.some((item) => item.id === 'entity:Author:default')).toBe(false);
+    expect(actions.some((action) => action.name === 'entity:Book:default')).toBe(false);
+    expect(actions.some((action) => action.name === 'entity:Author:default')).toBe(false);
   });
 
-  it('creates an action item for each workflow with an icon specific to its type', () => {
-    const items = calculateProjectActionItems(projectContext(PROJECT));
+  it('creates an action for each workflow with an icon specific to its type', () => {
+    const actions = calculateProjectActions(projectContext(PROJECT));
 
-    expect(items.find((item) => item.id === 'workflow:Book carousel')).toMatchObject({
+    expect(actions.find((action) => action.name === 'workflow:Book carousel')?.info).toMatchObject({
       label: 'Book carousel',
       icon: 'pi pi-th-large',
       workflow: { entity: 'Book', workflow: 'carousel' }
     });
-    expect(items.find((item) => item.id === 'workflow:Book stats')).toMatchObject({
+    expect(actions.find((action) => action.name === 'workflow:Book stats')?.info).toMatchObject({
       label: 'Book stats',
       icon: 'pi pi-chart-bar',
       workflow: { entity: 'Book', workflow: 'report', report: 'book-by-year' }
     });
-    expect(items.find((item) => item.id === 'workflow:Author list')).toMatchObject({
+    expect(actions.find((action) => action.name === 'workflow:Author list')?.info).toMatchObject({
       label: 'Author list',
       icon: 'pi pi-list',
       workflow: {
@@ -99,11 +100,11 @@ describe('calculateProjectActionItems', () => {
     });
   });
 
-  it('creates report action items only for entities without a report workflow', () => {
-    const items = calculateProjectActionItems(projectContext(PROJECT));
+  it('creates report actions only for entities without a report workflow', () => {
+    const actions = calculateProjectActions(projectContext(PROJECT));
 
-    expect(items.some((item) => item.id === 'report:book-by-year')).toBe(false);
-    expect(items.find((item) => item.id === 'report:author-summary')).toMatchObject({
+    expect(actions.some((action) => action.name === 'report:book-by-year')).toBe(false);
+    expect(actions.find((action) => action.name === 'report:author-summary')?.info).toMatchObject({
       label: 'Authors summary',
       icon: 'pi pi-chart-line',
       workflow: { entity: 'Author', workflow: 'report', report: 'author-summary' }
@@ -125,21 +126,22 @@ describe('calculateProjectActionItems', () => {
     expect(iconForWorkflow('unknown-workflow', resolver)).toBe('pi pi-circle');
   });
 
-  it('is registered by the default plugin for the root project type', () => {
+  it('is used by possibleActions when the default plugin is registered for the project type', () => {
     registerDefaultPlugin(resolver);
 
-    const items = resolver.listActionItemsFor(XT_PROJECT_TYPE, PROJECT);
-    expect(items.map((item) => item.id)).toEqual([
+    const actions = resolver.possibleActions(projectContext(PROJECT));
+    expect(actions.map((action) => action.name)).toEqual([
       'workflow:Book carousel',
       'workflow:Book stats',
       'workflow:Author list',
       'report:author-summary',
       'entity:Note:default'
     ]);
+    expect(actions[0].info.handlerClass).toBe(ProjectMenuActionHandler);
   });
 
-  it('returns no items when no entities are declared', () => {
-    expect(calculateProjectActionItems(
+  it('returns no actions when no entities are declared', () => {
+    expect(calculateProjectActions(
       projectContext({ name: 'Empty', content: { creation: {} } })
     )).toEqual([]);
   });

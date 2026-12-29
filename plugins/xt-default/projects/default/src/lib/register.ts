@@ -4,7 +4,7 @@ import { DefaultObjectComponent } from './object/default-object.component';
 import { DefaultObjectSetComponent } from './object-set/default-object-set.component';
 import { ManyToOneRefComponent } from './reference/many-to-one-ref.component';
 import { DefaultCategoryComponent } from './category/default-category.component';
-import { calculateProjectActionItems } from './project-action-items';
+import { ProjectMenuActionHandler } from './project-menu-handler';
 
 export function registerDefaultPlugin (resolverService:XtResolverService):boolean {
   const pluginName = "Plugin Default";
@@ -38,9 +38,15 @@ export function registerDefaultPlugin (resolverService:XtResolverService):boolea
       types: {
           category: "string"
       },
-      actionItems: [{
-          typesHandled: [XT_PROJECT_TYPE],
-          getActionItems: (context) => calculateProjectActionItems(context, resolverService)
+      actionHandlers: [{
+          types: [XT_PROJECT_TYPE],
+          actions: {
+            'project-menu': {
+              description: 'Calculate the actions (menus) offered for a project',
+              visible: true,
+              handlerClass: ProjectMenuActionHandler
+            }
+          }
       }]
 
     });

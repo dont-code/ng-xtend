@@ -7,7 +7,7 @@ import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { CarouselObjectSetComponent, registerDefaultPlugin } from 'xt-plugin-default';
-import { XtResolverService, XtUnitTestHelper } from 'xt-components';
+import { XT_PROJECT_TYPE, XtBaseContext, XtResolverService, XtUnitTestHelper } from 'xt-components';
 import { StoreTestBed } from 'xt-store';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -146,6 +146,9 @@ describe('EntityManagerComponent', () => {
     };
 
     appModelMgr.setModel(testModel);
+    const projectContext = new XtBaseContext('FULL_VIEW')
+      .setDisplayValue(appModelMgr.getModel(), XT_PROJECT_TYPE);
+    appModelMgr.setActions(resolverService.possibleActions(projectContext));
     resolverService.registerTypes(appModelMgr.getApplicationTypes() ?? undefined);
 
     await storeTestBed.defineTestDataFor('Movie', [
@@ -243,6 +246,9 @@ describe('EntityManagerComponent', () => {
     };
 
     appModelMgr.setModel(testModel);
+    const projectContext = new XtBaseContext('FULL_VIEW')
+      .setDisplayValue(appModelMgr.getModel(), XT_PROJECT_TYPE);
+    appModelMgr.setActions(resolverService.possibleActions(projectContext));
     resolverService.registerTypes(appModelMgr.getApplicationTypes() ?? undefined);
 
     await storeTestBed.defineTestDataFor('Movie', [

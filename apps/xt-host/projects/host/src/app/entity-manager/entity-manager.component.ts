@@ -48,8 +48,8 @@ export class EntityManagerComponent {
   updateWorkflow () {
     const actionId = this.actionId();
     if (actionId != null) {
-      // The workflow to run comes from the plugin-defined action item.
-      this.workflowConfig.set(this.applicationModel.getActionItem(actionId)?.workflow as DcWorkflowModel | undefined);
+      // The workflow to run comes from the plugin-defined action.
+      this.workflowConfig.set(this.applicationModel.getAction(actionId)?.info.workflow as DcWorkflowModel | undefined);
       return;
     }
 //    console.debug("EntityManager Start Updateworkflow");

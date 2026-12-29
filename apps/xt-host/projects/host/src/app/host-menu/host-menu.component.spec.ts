@@ -5,7 +5,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { XT_REGISTRY_TOKEN, XtPluginRegistry, XtResolverService } from 'xt-components';
+import { XT_REGISTRY_TOKEN, XT_PROJECT_TYPE, XtBaseContext, XtPluginRegistry, XtResolverService } from 'xt-components';
 import { registerDefaultPlugin } from 'xt-plugin-default';
 import { ApplicationModelManagerService } from '../application-model-manager/application-model-manager.service';
 import { DcApplicationModel } from '../shared/models/dc-application-model';
@@ -45,8 +45,13 @@ describe('HostMenuComponent', () => {
     })
     .compileComponents();
 
-    registerDefaultPlugin(TestBed.inject(XtResolverService));
-    TestBed.inject(ApplicationModelManagerService).setModel(PROJECT);
+    const resolver = TestBed.inject(XtResolverService);
+    registerDefaultPlugin(resolver);
+    const appMgr = TestBed.inject(ApplicationModelManagerService);
+    appMgr.setModel(PROJECT);
+    const projectContext = new XtBaseContext('FULL_VIEW')
+      .setDisplayValue(appMgr.getModel(), XT_PROJECT_TYPE);
+    appMgr.setActions(resolver.possibleActions(projectContext));
 
     fixture = TestBed.createComponent(HostMenuComponent);
     component = fixture.componentInstance;
@@ -57,23 +62,21 @@ describe('HostMenuComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('converts only the plugin-provided action items into menu entries', () => {
+  it('converts only the plugin-calculated actions into menu entries', () => {
     expect(component.menus()).toEqual([
       {
         label: 'Book carousel',
         icon: 'pi pi-th-large',
-        title: undefined,
-        disabled: undefined,
-        routerLink: ['action', 'workflow:Book carousel'],
-        items: undefined
+        title: 'Book carousel',
+        disabled: false,
+        routerLink: ['action', 'workflow:Book carousel']
       },
       {
         label: 'Book stats',
         icon: 'pi pi-chart-line',
-        title: undefined,
-        disabled: undefined,
-        routerLink: ['action', 'report:book-stats'],
-        items: undefined
+        title: 'Book stats',
+        disabled: false,
+        routerLink: ['action', 'report:book-stats']
       }
     ]);
   });

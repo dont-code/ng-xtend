@@ -1,0 +1,88 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.project-error,
+.project-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 60vh;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+}
+
+.project-error {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.project-error__icon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--p-red-100, #fee2e2);
+  color: var(--p-red-600, #dc2626);
+  font-size: 1.75rem;
+}
+
+:host-context(.app-dark) .project-error__icon {
+  background: var(--p-red-950, #450a0a);
+  color: var(--p-red-400, #f87171);
+}
+
+.project-error__title {
+  margin: 0.5rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.project-error__message {
+  margin: 0;
+  color: var(--p-text-muted-color, inherit);
+  line-height: 1.5;
+}
+
+.project-error__hint {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--p-surface-100, #f5f5f5);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+:host-context(.app-dark) .project-error__hint {
+  background: var(--p-surface-800, #262626);
+}
+
+.project-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.project-error__dashboard {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.project-error__dashboard:hover {
+  text-decoration: underline;
+}
+
+.project-loading__text {
+  margin-top: 0.5rem;
+  color: var(--p-text-muted-color, inherit);
+}

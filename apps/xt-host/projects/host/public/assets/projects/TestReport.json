@@ -5,11 +5,11 @@
   "content": {
     "creation": {
       "type": "Application",
-      "name": "Reports",
+      "name": "TestReports",
       "entities": [
         {
           "from": "",
-          "name": "Versement",
+          "name": "TestVersement",
           "fields": [
             {
               "name": "Montant",
@@ -41,7 +41,7 @@
         "per-year":{
           "id": "per-year",
           "source": {
-            "entity": "Versement"
+            "entity": "TestVersement"
           },
           "title": "Dons par année",
           "sortBy": [
@@ -49,34 +49,33 @@
               "field": "Quand"
             }
           ],
-          "groupBy": [
-            {
-              "field": "Quand",
-              "aggregates": [
-                {
-                  "field": "Montant",
-                  "operation": "Sum"
-                },
-                {
-                  "field": "Montant",
-                  "operation": "Count"
-                }
-              ]
-            }
-          ],
+          "groupBy": {
+            "field": "Quand",
+            "datePart": "",
+            "aggregates": [
+              {
+                "field": "Montant",
+                "operation": "Sum"
+              },
+              {
+                "field": "Montant",
+                "operation": "Count"
+              }
+            ]
+          },
           "display": {
             "kind": "table",
             "columns": [
-              "Montant",
-              "Qui",
-              "Quand"
+              {"field":"Montant"},
+              {"field":"Qui"},
+              {"field":"Quand"}
             ]
           }
         }
       },
       "workflows": {
         "Per Year Report": {
-          "entity": "Versement",
+          "entity": "TestVersement",
           "workflow": "report",
           "report": "per-year"
         }

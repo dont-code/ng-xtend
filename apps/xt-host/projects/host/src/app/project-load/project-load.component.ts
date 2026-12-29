@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   Injector,
   linkedSignal,
@@ -8,7 +9,11 @@ import {
   resource,
   runInInjectionContext
 } from '@angular/core';
-import { AppConfigService } from '../shared/app-config/app-config.service';
+import { DOCUMENT } from '@angular/common';
+import { Button } from '@openng/optimus-ui/button';
+import { ProgressSpinner } from '@openng/optimus-ui/progressspinner';
+import { dashboardUrlFromBaseHref } from '../app.component';
+import { AppConfigService, AppLoadingStatus, ProjectNotFoundError } from '../shared/app-config/app-config.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApplicationModelManagerService } from '../application-model-manager/application-model-manager.service';
 import { XtStoreManagerService } from 'xt-store';
@@ -18,7 +23,7 @@ import { ErrorHandlerService } from '../error-handler/error-handler.service';
 
 @Component({
   selector: 'app-project-load',
-  imports: [],
+  imports: [Button, ProgressSpinner],
   providers: [],
   templateUrl: './project-load.component.html',
   styleUrl: './project-load.component.css',
@@ -35,6 +40,7 @@ export class ProjectLoadComponent implements OnInit {
   protected readonly errorHandler = inject(ErrorHandlerService);
 
   private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
 
   ngOnInit() {
       // Either we get the complete project definition, or only the name to be read from project API
@@ -56,20 +62,65 @@ export class ProjectLoadComponent implements OnInit {
     }
   }
 
-  combinedloadingStatus = linkedSignal( () => {
+  combinedloadingStatus = linkedSignal<AppLoadingStatus>( () => {
       const ret = this.appConfig.loadingStatus();
       if (!ret.allLoaded) {
          return ret;
       }
       else {
+        const noAction = this.moveToNextPage.value() === false;
         return {
-          status:this.moveToNextPage.status(),
+          status: noAction ? 'Error' : this.moveToNextPage.status(),
           allLoaded:true,
           item: 'Action',
-          message:(this.moveToNextPage.value()===false)?'No displayable action found':undefined
+          message: noAction ? 'No displayable action found' : undefined
       }
     }
   });
+
+  readonly dashboardUrl = computed(() => dashboardUrlFromBaseHref(this.document.baseURI));
+
+  protected readonly isError = computed(() => {
+    const status = this.combinedloadingStatus();
+    return status.status === 'Error' || status.status.toLowerCase() === 'error';
+  });
+
+  protected readonly projectNotFound = computed(() =>
+    this.combinedloadingStatus().error instanceof ProjectNotFoundError);
+
+  protected readonly pluginError = computed(() =>
+    this.combinedloadingStatus().item === 'Plugin');
+
+  protected readonly errorTitle = computed(() => {
+    const status = this.combinedloadingStatus();
+    if (this.projectNotFound()) return 'Project not found';
+    if (status.message === 'No displayable action found') return 'No displayable action found';
+    switch (status.item) {
+      case 'Plugin': return 'Could not load plugins';
+      case 'Config': return 'Could not load repository configuration';
+      case 'Action': return 'Could not open project';
+      default: return 'Could not load project';
+    }
+  });
+
+  protected readonly errorMessage = computed(() => {
+    const status = this.combinedloadingStatus();
+    return status.message ?? 'An unexpected error occurred while loading the project.';
+  });
+
+  protected readonly errorHint = computed(() => {
+    if (this.projectNotFound()) {
+      return 'Check the project name in the URL, or make sure the project exists in the project API or is deployed as assets/projects/<project>.json.';
+    }
+    if (this.pluginError()) {
+      return 'Remote plugins may be blocked by CORS when running locally. Use ?repository=local with the plugin dev servers running, or ?repository=none, or enable CORS on the remote plugin host.';
+    }
+    return undefined;
+  });
+
+  protected loadDefaultProject() {
+    this.router.navigate(['/project']);
+  }
 
   moveToNextPage = resource({
     params: ()=> {

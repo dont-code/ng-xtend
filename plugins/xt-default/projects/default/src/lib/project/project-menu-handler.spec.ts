@@ -8,7 +8,7 @@ import {
   XtResolverService
 } from 'xt-components';
 import { ProjectMenuActionHandler, calculateProjectActions, iconForWorkflow } from './project-menu-handler';
-import { registerDefaultPlugin } from './register';
+import { registerDefaultPlugin } from '../register';
 
 function projectContext(project: XtProjectDefinition) {
   return new XtBaseContext<XtProjectDefinition>('FULL_VIEW')

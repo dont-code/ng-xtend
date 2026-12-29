@@ -4,7 +4,7 @@ import { DefaultObjectComponent } from './object/default-object.component';
 import { DefaultObjectSetComponent } from './object-set/default-object-set.component';
 import { ManyToOneRefComponent } from './reference/many-to-one-ref.component';
 import { DefaultCategoryComponent } from './category/default-category.component';
-import { ProjectMenuActionHandler } from './project-menu-handler';
+import { ProjectMenuActionHandler } from './project/project-menu-handler';
 
 export function registerDefaultPlugin (resolverService:XtResolverService):boolean {
   const pluginName = "Plugin Default";

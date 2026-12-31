@@ -38,8 +38,8 @@ This registers:
   no dependency on the store provider.
 - `ReportWorkflowComponent` for workflow type `'report'` (via `wfw-render`).
   The workflow reads the `ReportDefinition` from the workflow config
-  (`config.report`, an inline definition or the name of a report in the
-  project configuration's `content.creation.reports` map, also exposed through
+  (`config.report`, an inline definition or the `id` of a report in the
+  project configuration's `content.creation.reports` array, also exposed through
   the `DC_PROJECT_CONFIGURATION` injection token), retrieves raw rows from the
   configured store entity with `StoreSupport`, and hands those rows to
   `ReportViewerComponent` through its context value field.
@@ -54,13 +54,16 @@ Project configuration example:
       "workflows": {
         "sales-report": { "entity": "sales", "workflow": "report", "report": "sales-report" }
       },
-      "reports": {
-        "sales-report": {
+      "reports": [
+        {
+          "id": "sales-report",
           "title": "Sales",
           "source": { "entity": "sales" },
-          "display": { "kind": "table", "columns": [{ "field": "product" }] }
+          "sections": [
+            { "display": { "kind": "table", "columns": [{ "field": "product" }] } }
+          ]
         }
-      }
+      ]
     }
   }
 }
@@ -78,17 +81,26 @@ Host applications expose their project configuration by providing
 - Sorting: multi-field `report.sortBy` with ascending/descending direction.
 - Grouping & aggregation: `report.groupBy` with `Count`, `Sum`, `Average`,
   `Minimum`, `Maximum` (results also exposed as `${Operation}:${field}` keys for charts).
-- Date granularity: `sortBy[].datePart` and `groupBy.datePart` accept
-  `ReportDatePart.Year | Month | Week | Day` on date fields (UTC buckets:
-  `2026`, `2026-03`, `2026-W12`, `2026-03-15`); groups replace the date field
-  value with the bucket so tables and charts display it directly.
+- Field granularity: `sortBy[].fieldPart`, `groupBy.fieldPart` and
+  `display.columns[].fieldPart` (or `fields[].fieldPart`) accept
+  `ReportFieldPart.Year | Month | Week | Day` on date fields (UTC parts:
+  `2026`, `2026-03`, `2026-W12`, `2026-03-15`). `sortBy`/`groupBy` use it for
+  sorting and group headers (e.g. `2026`), while detail rows display the real
+  date through the registered renderer unless the display field explicitly
+  declares `fieldPart`. The legacy `datePart` name is still accepted for
+  compatibility.
 - Group header rows: `groupBy.headerRows: true` renders each group in a bold
   header row with its aggregate summary, followed by the group's detail rows.
+- JSON project configurations may use plain field names in `display.columns` /
+  `display.fields`, and `groupBy` may be an object or an array of grouping
+  specifications.
 - Display: `list` (optional `titleField`), `table` (`columns`), and `graph`
   (`bar`, `line`, `pie`, `donut`, `area`, `scatter` via Chart.js).
-- Multiple tables/charts: either a single `display` or `sections[]`, where each
-  `ReportSection` has its own `title`, `display`, `filters`, `sortBy`, `groupBy`
-  and `limit` while sharing the report's `source` and base filters.
+- Sections: every report declares `sections[]` (one entry for a single
+  table/list/chart). Each `ReportSection` has its own `display` and optional
+  `title`, `filters`, `sortBy`, `groupBy` and `limit` (falling back to the
+  report's defaults) while sharing the report's `source` and base filters.
+  Reports are identified by their required `id` in `content.creation.reports`.
 - Pagination/limit: `report.limit` (or `section.limit`).
 - Chart colors: a built-in soft pastel palette is used by default; override it
   with `display.colors`, `yFields[].color` (series color) or `yFields[].colors`

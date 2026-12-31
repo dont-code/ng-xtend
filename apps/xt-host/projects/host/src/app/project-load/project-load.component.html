@@ -1,6 +1,27 @@
 @let loadingStatus = combinedloadingStatus();
 
-<p>{{loadingStatus.status}} of {{loadingStatus.item}}</p>
-@if (loadingStatus.message) {
-  <p>Error {{loadingStatus.message}}</p>
+@if (isError()) {
+  <section class="project-error" role="alert">
+    <div class="project-error__icon">
+      <i [class]="projectNotFound() ? 'pi pi-file-excel' : 'pi pi-exclamation-triangle'" aria-hidden="true"></i>
+    </div>
+    <h1 class="project-error__title">{{ errorTitle() }}</h1>
+    <p class="project-error__message">{{ errorMessage() }}</p>
+    @if (errorHint(); as hint) {
+      <p class="project-error__hint">{{ hint }}</p>
+    }
+    <div class="project-error__actions">
+      <p-button label="Load default project" icon="pi pi-home" (click)="loadDefaultProject()" />
+      <a class="project-error__dashboard" [href]="dashboardUrl()" target="_blank" rel="noopener">
+        <i class="pi pi-external-link" aria-hidden="true"></i> Open dashboard
+      </a>
+    </div>
+  </section>
+} @else {
+  <div class="project-loading" role="status">
+    <p-progress-spinner strokeWidth="4" animationDuration="1s" ariaLabel="Loading project" />
+    <div class="project-loading__text">
+      <strong>{{ loadingStatus.status }} of {{ loadingStatus.item }}</strong>
+    </div>
+  </div>
 }

@@ -12,23 +12,37 @@ Include this library in all your projects using ng-xtend.
 rendered by `xt-plugin-report`:
 
 - **source** – store entity (and optional provider name) plus base filters.
-- **display** (single view) or **sections[]** (multiple tables, lists and charts).
+- **id** – unique report identifier, referenced by `workflow: 'report'` configs.
+- **sections[]** – visual sections (tables, lists and charts); a single-view
+  report declares one section.
 - **filters / sortBy / groupBy / limit** – data transformations, overridable per section.
-- **sortBy[].datePart / groupBy.datePart** – `ReportDatePart.Year | Month | Week | Day`
-  for UTC-chronological date buckets (`2026`, `2026-03`, `2026-W12`, `2026-03-15`).
+- **sortBy[].fieldPart / groupBy.fieldPart / display.columns[].fieldPart** –
+  `ReportFieldPart.Year | Month | Week | Day` for UTC-chronological date parts
+  (`2026`, `2026-03`, `2026-W12`, `2026-03-15`). `sortBy` and `groupBy` use it
+  for sorting and group headers; detail rows keep the real value unless the
+  display field itself declares `fieldPart`. (`datePart` remains as a deprecated
+  alias.)
 - **groupBy.headerRows** – for tables/lists, render each group as a bold header
   row (with aggregate summary) followed by the group's detail rows.
 
 ```ts
 const salesByCategory: ReportDefinition<Sale> = {
+  id: 'sales-by-category',
   title: 'Sales by category',
   source: { entity: 'sales' },
-  groupBy: {
-    field: 'category',
-    headerRows: true,
-    aggregates: [{ field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' }],
-  },
-  display: { kind: 'table', columns: [{ field: 'date' }, { field: 'product' }, { field: 'amount' }] },
+  sections: [
+    {
+      groupBy: {
+        field: 'category',
+        headerRows: true,
+        aggregates: [{ field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' }],
+      },
+      display: {
+        kind: 'table',
+        columns: [{ field: 'date' }, { field: 'product' }, { field: 'amount' }],
+      },
+    },
+  ],
 };
 ```
 

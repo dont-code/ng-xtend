@@ -5,11 +5,11 @@
   "content": {
     "creation": {
       "type": "Application",
-      "name": "Reports",
+      "name": "TestReports",
       "entities": [
         {
           "from": "",
-          "name": "Versement",
+          "name": "TestVersement",
           "fields": [
             {
               "name": "Montant",
@@ -37,21 +37,23 @@
       "sharing": {
         "with": "Dont-code users"
       },
-      "reports": {
-        "per-year":{
+      "reports": [
+        {
           "id": "per-year",
           "source": {
-            "entity": "Versement"
+            "entity": "TestVersement"
           },
           "title": "Dons par année",
-          "sortBy": [
-            {
-              "field": "Quand"
-            }
-          ],
-          "groupBy": [
-            {
+          "sections": [ {
+            "title": "Graph",
+            "sortBy": [
+              {
+                "field": "Quand"
+              }
+            ],
+            "groupBy": {
               "field": "Quand",
+              "fieldPart": "Year",
               "aggregates": [
                 {
                   "field": "Montant",
@@ -62,21 +64,50 @@
                   "operation": "Count"
                 }
               ]
+            },
+            "display": {
+              "kind": "graph",
+              "type": "bar",
+              "xField": "Quand",
+              "yFields": [{ "field": "Montant", "aggregate": "Sum" }, { "field": "Montant", "aggregate": "Count", "label": "Nombre" }]
             }
-          ],
-          "display": {
-            "kind": "table",
-            "columns": [
-              "Montant",
-              "Qui",
-              "Quand"
-            ]
+          },{
+            "title": "Table",
+            "sortBy": [
+              {
+                "field": "Quand"
+              }
+            ],
+            "groupBy": {
+              "field": "Quand",
+              "fieldPart": "Year",
+              "headerRows": true,
+              "aggregates": [
+                {
+                  "field": "Montant",
+                  "operation": "Sum"
+                },
+                {
+                  "field": "Montant",
+                  "operation": "Count"
+                }
+              ]
+            },
+            "display": {
+              "kind": "table",
+              "columns": [
+                {"field":"Montant"},
+                {"field":"Qui"},
+                {"field":"Quand"}
+              ]
+            }
           }
+          ]
         }
-      },
+      ],
       "workflows": {
         "Per Year Report": {
-          "entity": "Versement",
+          "entity": "TestVersement",
           "workflow": "report",
           "report": "per-year"
         }

@@ -60,6 +60,45 @@ describe('ApplicationModelManagerService', () => {
     expect(recipe.children!['From'].type).toBe("country");
   });
 
+  it ('exposes reports as an array and converts legacy report maps', () => {
+    service.setModel({
+      name: 'With reports',
+      content: {
+        creation: {
+          entities: [{ name: 'Book' }],
+          reports: [
+            {
+              id: 'books-by-title',
+              title: 'Books',
+              source: { entity: 'Book' },
+              sections: [{ display: { kind: 'table' } }]
+            }
+          ]
+        }
+      }
+    });
+    expect(service.getReports()?.map(report => report.id)).toEqual(['books-by-title']);
+    expect(service.getProjectConfiguration().reports).toBe(service.getReports());
+
+    const legacy = JSON.parse(JSON.stringify(PRJ_OLD_DEFINITION));
+    legacy.content.creation.reports = {
+      'books-summary': {
+        title: 'Summary',
+        source: { entity: 'Recipe' },
+        sections: [{ display: { kind: 'list' } }]
+      }
+    };
+    service.setModel(legacy);
+    expect(service.getReports()).toEqual([
+      {
+        id: 'books-summary',
+        title: 'Summary',
+        source: { entity: 'Recipe' },
+        sections: [{ display: { kind: 'list' } }]
+      }
+    ]);
+  });
+
 });
 
 

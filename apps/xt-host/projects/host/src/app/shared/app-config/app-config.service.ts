@@ -7,6 +7,22 @@ import { DcPluginModel, DcRepositoryModel } from '../models/dc-repository-model'
 import { loadRemoteModule } from '@angular-architects/native-federation';
 import { registerWorkflowPlugin } from 'xt-plugin-workflow';
 
+/** Raised when a project definition cannot be found in the project API nor in the local assets. */
+export class ProjectNotFoundError extends Error {
+  constructor(readonly projectName: string, readonly assetStatus?: number) {
+    super(`Project "${projectName}" was not found in the project API or in local assets (assets/projects/${encodeURIComponent(projectName)}.json).`);
+    this.name = 'ProjectNotFoundError';
+  }
+}
+
+export type AppLoadingStatus = {
+  status: string;
+  item: string;
+  allLoaded: boolean;
+  message?: string;
+  error?: unknown;
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -21,7 +37,7 @@ export class AppConfigService {
   protected resolverService = inject (XtResolverService);
   protected document = inject(DOCUMENT);
 
-  loadingStatus = computed<{status:string, item:string, allLoaded:boolean, message?:string}> (() => {
+  loadingStatus = computed<AppLoadingStatus> (() => {
 
     let overallStatus = 'Idle';
 
@@ -33,13 +49,16 @@ export class AppConfigService {
 
     for (const name in statuses) {
       switch (statuses[name].status()) {
-        case 'error':
+        case 'error': {
+          const error = statuses[name].error();
           return {
             status: 'Error',
             item: name,
             allLoaded:false,
-            message: (statuses[name].error() as any).toString()
+            message: this.formatError(error),
+            error
           };
+        }
         case  'reloading':
         case  'loading':
           return {
@@ -221,11 +240,18 @@ export class AppConfigService {
     const projectUrl = 'assets/projects/' + encodeURIComponent(projectName) + '.json';
     const response = await fetch(projectUrl, {headers: {Accept: 'application/json'}});
     if (!response.ok) {
-      throw new Error('Project "' + projectName + '" not found in API or local assets (status ' + response.status + ')');
+      throw new ProjectNotFoundError(projectName, response.status);
     }
     const project = await response.json();
     console.debug("Project read from file", project);
     return project;
+  }
+
+  protected formatError(error: unknown): string {
+    if (error instanceof Error) return error.message;
+    if (Array.isArray(error)) return error.map(e => this.formatError(e)).join('; ');
+    if (error == null) return 'Unknown error';
+    return String(error);
   }
 
   async loadPlugins (config:DcRepositoryModel): Promise< boolean> {

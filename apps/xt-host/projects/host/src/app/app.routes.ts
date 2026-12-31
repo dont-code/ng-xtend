@@ -10,5 +10,7 @@ export const routes: Routes = [{
   path:'repository/:repoName/:projectName', component:ProjectLoadComponent
 },{
   path:'entity/:entityName', component: EntityManagerComponent
+},{
+  path:'action/:actionId', component: EntityManagerComponent
 }
 ];

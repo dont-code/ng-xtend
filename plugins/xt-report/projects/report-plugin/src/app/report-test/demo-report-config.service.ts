@@ -7,9 +7,13 @@ import { ReportDefinition } from 'xt-components';
  */
 @Injectable({ providedIn: 'root' })
 export class DemoReportConfigService {
-  readonly reports = signal<{ [key: string]: ReportDefinition<any> }>({});
+  readonly reports = signal<ReportDefinition<any>[]>([]);
 
-  setReport(name: string, definition: ReportDefinition<any>): void {
-    this.reports.update((current) => ({ ...current, [name]: definition }));
+  setReport(definition: ReportDefinition<any>): void {
+    this.reports.update((current) => {
+      const index = current.findIndex((report) => report.id === definition.id);
+      if (index === -1) return [...current, definition];
+      return current.map((report, i) => (i === index ? definition : report));
+    });
   }
 }

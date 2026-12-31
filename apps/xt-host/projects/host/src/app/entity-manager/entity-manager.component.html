@@ -1,12 +1,10 @@
-@let entName = entityName();
-
-@if (entName != null) {
-  <wfw-render [workflowConfig]="workflowConfig()"></wfw-render>
+@if (workflowConfig(); as config) {
+  <wfw-render [workflowConfig]="config"></wfw-render>
 } @else {
   <section class="entity-manager entity-manager--empty">
     <div class="entity-manager__state entity-manager__state--empty">
       <i class="pi pi-database"></i>
-      <span>No entity to manage.</span>
+      <span>No action or entity to manage.</span>
     </div>
   </section>
 }

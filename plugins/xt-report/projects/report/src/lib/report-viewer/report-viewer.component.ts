@@ -2,9 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
 import { CommonModule } from '@angular/common';
 import { UIChart } from '@openng/optimus-ui/chart';
 import {
+  ReportAggregate,
   ReportAggregateOperation,
   ReportDefinition,
   ReportDisplay,
+  ReportFieldEntry,
+  ReportFieldPart,
   ReportFilter,
   ReportGraphDisplay,
   ReportGroupBy,
@@ -16,7 +19,7 @@ import {
   XtRenderSubComponent,
   XtSimpleComponent,
 } from 'xt-components';
-import { reportDateBucket } from './date-bucket';
+import { fieldPartOf, reportFieldPart } from './field-part';
 import {
   aggregateComplexValue,
   displayForReport,
@@ -33,10 +36,18 @@ type Row = Record<string, any> & {
   __groupHeader?: boolean;
   __summary?: string;
   __summaryItems?: ReportSummaryItem[];
+  /** Display values (possibly complex xt-types) keyed by aggregate column label. */
+  __summaryValues?: Record<string, unknown>;
 };
 type GroupRow = Row;
 type ChartKind = 'bar' | 'line' | 'scatter' | 'pie' | 'doughnut' | undefined;
-type Column = { field: string; label: string; format?: string; type?: string };
+type Column = {
+  field: string;
+  label: string;
+  format?: string;
+  type?: string;
+  fieldPart?: ReportFieldPart;
+};
 
 /** A resolved section with prepared rows and presentation data. */
 export interface ResolvedReportSection {
@@ -115,32 +126,29 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   });
 
   readonly title = computed(() => this.report()?.title ?? '');
-  readonly display = computed<ReportDisplay | undefined>(() => this.report()?.display);
 
   /** All resolved sections (tables, lists, charts) of the report. */
   readonly sections = computed<ResolvedReportSection[]>(() => {
     const definition = this.report();
     if (definition == null) return [];
     const raw = this.rawRows();
-    const entries: ReportSection[] =
-      definition.sections != null && definition.sections.length > 0
-        ? definition.sections
-        : definition.display != null
-          ? [{ display: definition.display }]
-          : [];
+    const entries: ReportSection[] = definition.sections ?? [];
 
-    const sourceType = definition.source.type;
+    // Fall back to the entity name: host apps register each entity as a type.
+    const sourceType = definition.source.type ?? definition.source.entity;
     return entries.map((section, index) => {
       const display = section.display;
+      const groupSpecs = this.groupSpecs(section.groupBy ?? definition.groupBy);
+      const headerRows =
+        groupSpecs.some((group) => group.headerRows === true) && display.kind !== 'graph';
       const rows = this.prepareRows(
         raw,
         definition.source.filters ?? [],
         [...(definition.filters ?? []), ...(section.filters ?? [])],
         section.sortBy ?? definition.sortBy,
-        section.groupBy ?? definition.groupBy,
+        groupSpecs,
         section.limit ?? definition.limit,
-        (section.groupBy ?? definition.groupBy)?.headerRows === true &&
-          display.kind !== 'graph',
+        headerRows,
         sourceType,
       );
       const resolved: ResolvedReportSection = {
@@ -148,7 +156,7 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
         title: section.title,
         display,
         rows,
-        columns: this.columnsFor(display, rows, sourceType),
+        columns: this.columnsFor(display, rows, sourceType, groupSpecs, headerRows),
         listTitleField: display.kind === 'list' ? display.titleField : undefined,
         listTitleType:
           display.kind === 'list' && display.titleField != null
@@ -172,8 +180,7 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     const candidate = value as any;
     return (
       candidate.source?.entity != null &&
-      (candidate.display?.kind != null ||
-        (Array.isArray(candidate.sections) && candidate.sections.length > 0))
+      Array.isArray(candidate.sections)
     );
   }
 
@@ -187,16 +194,44 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   }
 
   /**
-   * Builds a display context for complex cell values so `<xt-render-sub>` can
+   * Builds a display context for cell values so `<xt-render-sub>` can
    * delegate their presentation to any plugin-registered component.
-   * Returns undefined for primitive values, which are interpolated directly.
    */
   cellContext(value: unknown, type?: string): XtContext<any> | undefined {
-    if (!isComplexValue(value)) return undefined;
+    // Leave empty cells to the plain-text fallback: XtBaseContext.setDisplayValue
+    // ignores `undefined`, which would leave displayValue() throwing in <xt-render-sub>.
+    if (value == null) return undefined;
     const valueType = resolvedTypeName(value, type);
     const context = new XtBaseContext<any>('INLINE_VIEW');
     context.setDisplayValue(value, valueType);
     return context;
+  }
+
+  /** Applies a column's configured field part (e.g. Year) before display. */
+  columnDisplayValue(row: Row, col: Column): unknown {
+    return this.displayCellValue(this.columnRawValue(row, col), col.type);
+  }
+
+  /** Builds an `<xt-render-sub>` context for a column's cell value. */
+  columnCellContext(row: Row, col: Column): XtContext<any> | undefined {
+    return this.cellContext(this.columnRawValue(row, col), col.type);
+  }
+
+  private columnRawValue(row: Row, col: Column): unknown {
+    const raw =
+      row.__summaryValues != null && col.field in row.__summaryValues
+        ? row.__summaryValues[col.field]
+        : row[col.field];
+    return col.fieldPart != null ? reportFieldPart(raw, col.fieldPart) : raw;
+  }
+
+  /** Normalizes `groupBy` from JSON configurations (single object or array). */
+  private groupSpecs(groupBy?: ReportGroupBy | ReportGroupBy[]): ReportGroupBy[] {
+    if (groupBy == null) return [];
+    return (Array.isArray(groupBy) ? groupBy : [groupBy]).filter(
+      (group): group is ReportGroupBy =>
+        group != null && typeof group === 'object' && typeof group.field === 'string',
+    );
   }
 
   private prepareRows(
@@ -204,9 +239,9 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     sourceFilters: ReportFilter[],
     filters: ReportFilter[],
     sortBy?: ReportSort[],
-    groupBy?: ReportGroupBy,
+    groupBy?: ReportGroupBy | ReportGroupBy[],
     limit?: number,
-    groupHeaderRows = false,
+    groupHeaderRows?: boolean,
     sourceType?: string,
   ): Row[] {
     let result = rows.filter((row) => sourceFilters.every((f) => this.matches(row, f, sourceType)));
@@ -217,11 +252,12 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
       result = [...result].sort((a, b) => {
         for (const sort of sorts) {
           const type = this.fieldType(sort.field, sourceType, sort.type);
-          const left = sort.datePart
-            ? reportDateBucket(a[sort.field], sort.datePart)
+          const part = fieldPartOf(sort);
+          const left = part
+            ? reportFieldPart(a[sort.field], part)
             : this.sortValue(a[sort.field], type);
-          const right = sort.datePart
-            ? reportDateBucket(b[sort.field], sort.datePart)
+          const right = part
+            ? reportFieldPart(b[sort.field], part)
             : this.sortValue(b[sort.field], type);
           if (left === right) continue;
           const cmp = left == null || left === '' ? -1 : right == null || right === '' ? 1 : left < right ? -1 : 1;
@@ -232,63 +268,144 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
       });
     }
 
-    if (groupBy != null) {
-      const groupType = this.fieldType(groupBy.field, sourceType, groupBy.type);
-      const groups = new Map<string, Row[]>();
-      for (const row of result) {
-        const raw = row[groupBy.field];
-        const numeric = numberForCalculation(raw, groupType);
-        const key = groupBy.datePart
-          ? reportDateBucket(raw, groupBy.datePart)
-          : numeric != null
-            ? String(numeric)
-            : String(this.displayCellValue(raw, groupType) ?? '');
-        const bucket = groups.get(key) ?? [];
-        bucket.push(row);
-        groups.set(key, bucket);
-      }
-      const grouped: GroupRow[] = [];
-      for (const [key, bucket] of groups.entries()) {
-        const label = groupBy.label ?? String(this.displayCellValue(bucket[0]?.[groupBy.field], groupType) ?? key);
-        const header: GroupRow = {
-          [groupBy.field]: label,
-          __groupKey: key,
-          __label: label,
-        };
-        const summaryItems: ReportSummaryItem[] = [];
-        const summary: string[] = [];
-        for (const aggregate of groupBy.aggregates ?? []) {
-          const type = this.fieldType(aggregate.field, sourceType, aggregate.type);
-          const value = this.aggregate(bucket, aggregate.field, aggregate.operation, type);
-          // Keep complex aggregate results (Sum/Average/Min/Max of money amounts, ...)
-          // as typed values so <xt-render-sub> renders them via the plugin.
-          const displayValue =
-            aggregate.operation === ReportAggregateOperation.Count
-              ? value
-              : this.aggregateDisplayValue(bucket, aggregate.field, value, type);
-          const colLabel = aggregate.label ?? `${aggregate.operation} of ${aggregate.field}`;
-          // Keep numeric aggregate in the row for chart/data consumers.
-          header[`${aggregate.operation}:${aggregate.field}`] = value;
-          header[colLabel] = value;
-          summaryItems.push({ label: colLabel, value: displayValue, type });
-          summary.push(`${colLabel}: ${displayForReport(displayValue, type)}`);
-        }
-        if (groupHeaderRows) {
-          header.__groupHeader = true;
-          header.__summaryItems = summaryItems;
-          header.__summary = summary.join(' · ');
-          grouped.push(header, ...bucket);
-        } else {
-          grouped.push(header);
-        }
-      }
-      result = grouped;
+    const specs = this.groupSpecs(groupBy);
+    const headerRows = groupHeaderRows ?? specs.some((group) => group.headerRows === true);
+    if (specs.length > 0) {
+      result = headerRows
+        ? this.groupedDetailRows(result, specs, sourceType)
+        : this.summaryRows(result, specs, sourceType);
     }
 
     if (limit != null && limit >= 0) {
       result = result.slice(0, limit);
     }
     return result;
+  }
+
+  private groupKeyValue(
+    row: Row,
+    groupBy: ReportGroupBy,
+    sourceType?: string,
+  ): { key: string; label: string } {
+    const type = this.fieldType(groupBy.field, sourceType, groupBy.type);
+    const part = fieldPartOf(groupBy);
+    const raw = row[groupBy.field];
+    const numeric = numberForCalculation(raw, type);
+    const key = part
+      ? reportFieldPart(raw, part)
+      : numeric != null
+        ? String(numeric)
+        : String(this.displayCellValue(raw, type) ?? '');
+    // When grouping by a part of the field (e.g. Year), display that part
+    // (e.g. '2026') instead of the full field value.
+    const label =
+      groupBy.label ?? (part ? key : String(this.displayCellValue(raw, type) ?? key));
+    return { key, label };
+  }
+
+  private summaryRows(rows: Row[], specs: ReportGroupBy[], sourceType?: string): GroupRow[] {
+    const groups = new Map<string, { bucket: Row[]; keys: { key: string; label: string }[] }>();
+    for (const row of rows) {
+      const keys = specs.map((spec) => this.groupKeyValue(row, spec, sourceType));
+      const key = keys.map((k) => k.key).join('\u0000');
+      let entry = groups.get(key);
+      if (entry == null) {
+        entry = { bucket: [], keys };
+        groups.set(key, entry);
+      }
+      entry.bucket.push(row);
+    }
+    return Array.from(groups.values(), ({ bucket, keys }) =>
+      this.buildGroupHeader(bucket, specs, keys, sourceType),
+    );
+  }
+
+  private groupedDetailRows(rows: Row[], specs: ReportGroupBy[], sourceType?: string): Row[] {
+    const [spec, ...rest] = specs;
+    const groups = new Map<string, { bucket: Row[]; key: { key: string; label: string } }>();
+    for (const row of rows) {
+      const key = this.groupKeyValue(row, spec, sourceType);
+      let entry = groups.get(key.key);
+      if (entry == null) {
+        entry = { bucket: [], key };
+        groups.set(key.key, entry);
+      }
+      entry.bucket.push(row);
+    }
+    const result: Row[] = [];
+    for (const { bucket, key } of groups.values()) {
+      result.push(
+        this.buildGroupHeader(bucket, [spec], [key], sourceType, true),
+        ...(rest.length > 0 ? this.groupedDetailRows(bucket, rest, sourceType) : bucket),
+      );
+    }
+    return result;
+  }
+
+  private buildGroupHeader(
+    bucket: Row[],
+    specs: ReportGroupBy[],
+    keys: { key: string; label: string }[],
+    sourceType?: string,
+    isHeaderRow = false,
+  ): GroupRow {
+    const header: GroupRow = {};
+    specs.forEach((spec, index) => {
+      header[spec.field] = keys[index].label;
+    });
+    header.__groupKey = keys.map((k) => k.key).join('\u0000');
+    header.__label = keys.map((k) => k.label).join(' · ');
+    const summaryItems: ReportSummaryItem[] = [];
+    for (const spec of specs) {
+      for (const aggregate of spec.aggregates ?? []) {
+        summaryItems.push(...this.aggregateInto(header, bucket, aggregate, sourceType));
+      }
+    }
+    header.__summaryItems = summaryItems;
+    header.__summaryValues = Object.fromEntries(
+      summaryItems.map((item) => [item.label, item.value]),
+    );
+    header.__summary = summaryItems
+      .map((item) => `${item.label}: ${displayForReport(item.value, item.type)}`)
+      .join(' · ');
+    if (isHeaderRow) {
+      header.__groupHeader = true;
+    }
+    return header;
+  }
+
+  private operationOf(
+    operation?: ReportAggregateOperation | string,
+  ): ReportAggregateOperation | undefined {
+    if (operation == null) return undefined;
+    return Object.values(ReportAggregateOperation).find(
+      (value) => value.toLowerCase() === String(operation).toLowerCase(),
+    );
+  }
+
+  private aggregateInto(
+    target: Row,
+    bucket: Row[],
+    aggregate: ReportAggregate,
+    sourceType?: string,
+  ): ReportSummaryItem[] {
+    const type = this.fieldType(aggregate.field, sourceType, aggregate.type);
+    const operation = this.operationOf(aggregate.operation);
+    const value = this.aggregate(bucket, aggregate.field, operation, type);
+    // Rebuild complex aggregate results (Sum/Average/Min/Max of money amounts, ...)
+    // so <xt-render-sub> renders them with the same plugin as individual cells.
+    const displayValue =
+      operation === ReportAggregateOperation.Count
+        ? value
+        : this.aggregateDisplayValue(bucket, aggregate.field, value, type);
+    const colLabel =
+      aggregate.label ?? `${operation ?? aggregate.operation} of ${aggregate.field}`;
+    // Keep the numeric aggregate under `${Operation}:${field}` and the column
+    // label for chart/data consumers; complex display values are carried in
+    // `__summaryValues` so tables/lists can render them via <xt-render-sub>.
+    if (operation != null) target[`${operation}:${aggregate.field}`] = value;
+    target[colLabel] = value;
+    return [{ label: colLabel, value: displayValue, type }];
   }
 
   private sortValue(value: unknown, type?: string): unknown {
@@ -349,7 +466,7 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   private aggregate(
     rows: Row[],
     field: string,
-    operation: ReportAggregateOperation,
+    operation?: ReportAggregateOperation,
     type?: string,
   ): number {
     if (operation === ReportAggregateOperation.Count) return rows.length;
@@ -384,20 +501,65 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     return aggregateComplexValue(sample, value, type);
   }
 
-  private columnsFor(display: ReportDisplay, rows: Row[], sourceType?: string): Column[] {
-    const fields = display.kind === 'table'
-      ? display.columns
-      : display.kind === 'list'
-        ? display.fields
-        : undefined;
-    return (
-      fields?.map((c) => ({
-        field: c.field,
-        label: c.label ?? c.field,
-        format: c.format,
-        type: this.fieldType(c.field, sourceType, c.type),
-      })) ?? this.defaultColumns(rows, sourceType)
-    );
+  private columnsFor(
+    display: ReportDisplay,
+    rows: Row[],
+    sourceType?: string,
+    groupSpecs: ReportGroupBy[] = [],
+    headerRows = false,
+  ): Column[] {
+    const fields: ReportFieldEntry[] | undefined =
+      display.kind === 'table'
+        ? display.columns
+        : display.kind === 'list'
+          ? display.fields
+          : undefined;
+    const columns: Column[] =
+      fields?.map((entry) => {
+        // Tolerate plain field names in JSON project configurations.
+        const c = typeof entry === 'string' ? { field: entry } : entry;
+        return {
+          field: c.field,
+          label: c.label ?? c.field,
+          format: c.format,
+          // Only an explicit fieldPart on the display column truncates cell
+          // values; groupBy.fieldPart applies to group keys/headers only, so
+          // detail rows keep showing the real date via the registered renderer.
+          fieldPart: c.fieldPart,
+          type: this.fieldType(c.field, sourceType, c.type),
+        };
+      }) ?? this.defaultColumns(rows, sourceType);
+
+    if (!headerRows && groupSpecs.length > 0) {
+      // Summary rows expose group keys and aggregates; ensure they are shown
+      // even when display.columns only lists detail fields (or plain names).
+      const addColumn = (column: Column) => {
+        if (!columns.some((existing) => existing.field === column.field)) {
+          columns.push(column);
+        }
+      };
+      for (const spec of groupSpecs) {
+        const part = fieldPartOf(spec);
+        if (part != null || spec.label != null) {
+          addColumn({
+            field: spec.field,
+            label: spec.label ?? spec.field,
+            type: this.fieldType(spec.field, sourceType, spec.type),
+          });
+        }
+        for (const aggregate of spec.aggregates ?? []) {
+          const operation = this.operationOf(aggregate.operation);
+          const label =
+            aggregate.label ?? `${operation ?? aggregate.operation} of ${aggregate.field}`;
+          addColumn({
+            field: label,
+            label,
+            type: this.fieldType(aggregate.field, sourceType, aggregate.type),
+          });
+        }
+      }
+    }
+    return columns;
   }
 
   private defaultColumns(rows: Row[], sourceType?: string): Column[] {

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { AppConfigService } from './app-config.service';
+import { AppConfigService, ProjectNotFoundError } from './app-config.service';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -190,6 +190,8 @@ describe('AppConfigService', () => {
     } as unknown as Response);
 
     await expect((service as any).loadProject('MissingProject', 'http://localhost/api/project'))
-      .rejects.toThrow('Project "MissingProject" not found');
+      .rejects.toThrow(ProjectNotFoundError);
+    await expect((service as any).loadProject('MissingProject', 'http://localhost/api/project'))
+      .rejects.toThrow('Project "MissingProject" was not found in the project API or in local assets (assets/projects/MissingProject.json).');
   });
 });

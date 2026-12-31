@@ -11,6 +11,9 @@ import {
 } from 'dc-workflow';
 import {
   ReportDefinition,
+  ReportFieldPart,
+  ReportSortDirection,
+  XtPluginRegistry,
   StoreSupport,
   XtBaseContext,
   XtResolverService,
@@ -42,22 +45,50 @@ xtTypeManager().addRootType('wf-money', { numericField: 'amount' }, new MoneyHan
 })
 class WfMoneyCellComponent extends XtSimpleComponent<any> {}
 
+@Component({
+  selector: 'xt-wf-primitive',
+  template: `{{ displayValue() }}`,
+})
+class WfPrimitiveCellComponent extends XtSimpleComponent<any> {}
+
 const ROWS = [
   { product: 'Keyboard', amount: { amount: 120, currency: 'EUR' } },
   { product: 'Mouse', amount: { amount: 45, currency: 'EUR' } },
 ];
 
 const REPORT: ReportDefinition<any> = {
+  id: 'sales-report',
   title: 'Sales',
   source: { entity: 'sales', type: 'wf-money' },
-  display: {
-    kind: 'table',
-    columns: [{ field: 'product', label: 'Product' }, { field: 'amount', label: 'Amount' }],
-  },
+  sections: [
+    {
+      display: {
+        kind: 'table',
+        columns: [{ field: 'product', label: 'Product' }, { field: 'amount', label: 'Amount' }],
+      },
+    },
+  ],
 };
+
+function registerPrimitiveCells(resolver: XtResolverService) {
+  resolver.registerPlugin({
+    name: 'Test Primitive Plugin',
+    components: [
+      {
+        componentName: 'WfPrimitiveCell',
+        componentClass: WfPrimitiveCellComponent,
+        typesHandled: [
+          XtPluginRegistry.ANY_PRIMITIVE_TYPE,
+          'string', 'number', 'boolean', 'date', 'time', 'date-time',
+        ],
+      },
+    ],
+  });
+}
 
 function configure(resolver: XtResolverService) {
   registerReportPlugin(resolver);
+  registerPrimitiveCells(resolver);
   resolver.registerPlugin({
     name: 'Test Money Plugin',
     components: [
@@ -99,11 +130,11 @@ describe('Report workflow', () => {
     expect(workflow.error()).toBeUndefined();
   });
 
-  it('resolves a named report from the project configuration', async () => {
+  it('resolves a report by id from the project configuration array', async () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
-        { provide: DC_PROJECT_CONFIGURATION, useValue: () => ({ reports: { 'sales-report': REPORT } }) },
+        { provide: DC_PROJECT_CONFIGURATION, useValue: () => ({ reports: [REPORT] }) },
       ],
     });
     configure(TestBed.inject(XtResolverService));
@@ -119,11 +150,50 @@ describe('Report workflow', () => {
     expect(fixture.componentInstance.definition()).toEqual(REPORT);
     expect(fixture.componentInstance.viewerContext.value()).toEqual(ROWS);
   });
+
+  it('falls back to a report whose id matches the entity when none is named', async () => {
+    const entityReport: ReportDefinition<any> = { ...REPORT, id: 'sales' };
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        { provide: DC_PROJECT_CONFIGURATION, useValue: () => ({ reports: [entityReport] }) },
+      ],
+    });
+    configure(TestBed.inject(XtResolverService));
+
+    const fixture = TestBed.createComponent(ReportWorkflowComponent);
+    fixture.componentRef.setInput('config', { entity: 'sales', workflow: 'report' });
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.definition()).toEqual(entityReport);
+  });
+
+  it('leaves the definition undefined when no report matches the given id', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        { provide: DC_PROJECT_CONFIGURATION, useValue: () => ({ reports: [REPORT] }) },
+      ],
+    });
+    configure(TestBed.inject(XtResolverService));
+
+    const fixture = TestBed.createComponent(ReportWorkflowComponent);
+    fixture.componentRef.setInput('config', {
+      entity: 'sales',
+      workflow: 'report',
+      report: 'missing-report',
+    });
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.definition()).toBeUndefined();
+    expect(fixture.nativeElement.textContent).toContain('No report configuration found');
+  });
 });
 
 describe('ReportViewerComponent data input', () => {
   it('renders raw rows from the context value field without a store manager', async () => {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    registerPrimitiveCells(TestBed.inject(XtResolverService));
     const ctx = new XtBaseContext<any>('FULL_VIEW');
     ctx.setDisplayValue(ROWS, 'report');
 
@@ -148,5 +218,112 @@ describe('ReportViewerComponent data input', () => {
     const viewer = fixture.componentInstance;
     expect(viewer.rawRows()).toEqual(ROWS);
     expect(viewer.title()).toBe('Sales');
+  });
+
+  it('resolves every section in sections, inheriting report-level defaults', async () => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    registerPrimitiveCells(TestBed.inject(XtResolverService));
+
+    const multiSection: ReportDefinition<any> = {
+      id: 'sales-multi',
+      title: 'Sales multi',
+      source: { entity: 'sales' },
+      sortBy: [{ field: 'product', direction: ReportSortDirection.Ascending }],
+      sections: [
+        { title: 'All products', display: { kind: 'table', columns: ['product'] } },
+        {
+          title: 'Mouse only',
+          filters: [{ field: 'product', operator: '=', value: 'Mouse' }],
+          display: { kind: 'list', fields: ['product'] },
+        },
+      ],
+    };
+    const fixture = TestBed.createComponent(ReportViewerComponent);
+    fixture.componentRef.setInput('reportInput', multiSection);
+    fixture.componentRef.setInput('rowsInput', [
+      { product: 'Keyboard', amount: 120 },
+      { product: 'Mouse', amount: 45 },
+    ]);
+    await fixture.whenStable();
+
+    const sections = fixture.componentInstance.sections();
+    expect(sections).toHaveLength(2);
+    expect(sections[0].rows.map((r) => r['product'])).toEqual(['Keyboard', 'Mouse']);
+    expect(sections[1].title).toBe('Mouse only');
+    expect(sections[1].rows.map((r) => r['product'])).toEqual(['Mouse']);
+  });
+
+  it('renders all detail rows of a grouped table when a row has no value for an aggregated column', async () => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    const resolver = TestBed.inject(XtResolverService);
+    registerPrimitiveCells(resolver);
+    resolver.registerPlugin({
+      name: 'Test Don Money Plugin',
+      components: [
+        {
+          componentName: 'TestDonMoneyCell',
+          componentClass: WfMoneyCellComponent,
+          typesHandled: ['wf-money'],
+        },
+      ],
+      types: {
+        TestDonEntity: {
+          children: { Montant: 'wf-money', Qui: 'string', Quand: 'date' },
+        },
+      },
+      typeHandlers: [{ typesHandled: ['wf-money'], handlerClass: MoneyHandler }],
+    });
+
+    const definition: ReportDefinition<any> = {
+      id: 'per-year',
+      title: 'Synthèse des Dons',
+      source: { entity: 'TestDon', type: 'TestDonEntity' },
+      sections: [
+        {
+          title: 'Table',
+          sortBy: [{ field: 'Quand' }],
+          groupBy: {
+            field: 'Quand',
+            fieldPart: ReportFieldPart.Year,
+            headerRows: true,
+            aggregates: [
+              { field: 'Montant', operation: 'Sum' as any },
+              { field: 'Montant', operation: 'Count' as any },
+            ],
+          },
+          display: {
+            kind: 'table',
+            columns: [{ field: 'Montant' }, { field: 'Qui' }, { field: 'Quand' }],
+          },
+        },
+      ],
+    };
+    const dons = [
+      { Montant: { amount: 100, currency: 'EUR' }, Qui: 'Alice', Quand: '2026-01-12' },
+      { Qui: 'Bob', Quand: '2026-03-05' }, // no Montant at all
+      { Montant: null, Qui: 'Charlie', Quand: '2026-06-20' },
+      { Montant: { amount: 50, currency: 'EUR' }, Qui: 'Dana', Quand: '2027-02-01' },
+      { Montant: { amount: 30, currency: 'EUR' }, Qui: 'Eve' }, // no Quand (grouped field)
+    ];
+
+    const fixture = TestBed.createComponent(ReportViewerComponent);
+    fixture.componentRef.setInput('reportInput', definition);
+    fixture.componentRef.setInput('rowsInput', dons);
+    await fixture.whenStable();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const detailRows = Array.from(host.querySelectorAll('tr.xt-report__detail-row'));
+    const groupRows = host.querySelectorAll('tr.xt-report__group-row');
+    expect(groupRows.length).toBe(3);
+    expect(detailRows.length).toBe(5);
+    expect(detailRows.every((tr) => tr.querySelectorAll('td').length === 3)).toBe(true);
+
+    const byQui = (qui: string) =>
+      detailRows.find((tr) => tr.querySelectorAll('td')[1].textContent?.trim() === qui)!;
+    expect(byQui('Alice').querySelectorAll('td')[0].textContent?.trim()).toBe('100');
+    expect(byQui('Bob').querySelectorAll('td')[0].textContent?.trim()).toBe('');
+    expect(byQui('Charlie').querySelectorAll('td')[0].textContent?.trim()).toBe('');
+    expect(byQui('Dana').querySelectorAll('td')[0].textContent?.trim()).toBe('50');
+    expect(byQui('Eve').querySelectorAll('td')[2].textContent?.trim()).toBe('');
   });
 });

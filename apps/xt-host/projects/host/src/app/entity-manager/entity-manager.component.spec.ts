@@ -7,7 +7,7 @@ import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { CarouselObjectSetComponent, registerDefaultPlugin } from 'xt-plugin-default';
-import { XtResolverService, XtUnitTestHelper } from 'xt-components';
+import { XT_PROJECT_TYPE, XtBaseContext, XtResolverService, XtUnitTestHelper } from 'xt-components';
 import { StoreTestBed } from 'xt-store';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -146,6 +146,9 @@ describe('EntityManagerComponent', () => {
     };
 
     appModelMgr.setModel(testModel);
+    const projectContext = new XtBaseContext('FULL_VIEW')
+      .setDisplayValue(appModelMgr.getModel(), XT_PROJECT_TYPE);
+    appModelMgr.setActions(resolverService.possibleActions(projectContext));
     resolverService.registerTypes(appModelMgr.getApplicationTypes() ?? undefined);
 
     await storeTestBed.defineTestDataFor('Movie', [
@@ -218,6 +221,52 @@ describe('EntityManagerComponent', () => {
     });*/
     debugElement=harness.fixture.debugElement.query(By.directive(ListDetailsComponent));
     expect(debugElement.nativeElement.textContent).toContain( 'string1');
+  });
+
+  it('should run the workflow of the selected action item', async () => {
+    const appModelMgr = TestBed.inject(ApplicationModelManagerService);
+    const testModel: DcApplicationModel = {
+      name: 'Action Test',
+      content: {
+        creation: {
+          entities: [
+            {
+              name: 'Movie',
+              fields: [
+                { name: 'title', type: 'string' },
+                { name: 'year', type: 'number' }
+              ]
+            }
+          ],
+          workflows: {
+            'MovieCarousel': { entity: 'Movie', workflow: 'carousel' }
+          }
+        }
+      }
+    };
+
+    appModelMgr.setModel(testModel);
+    const projectContext = new XtBaseContext('FULL_VIEW')
+      .setDisplayValue(appModelMgr.getModel(), XT_PROJECT_TYPE);
+    appModelMgr.setActions(resolverService.possibleActions(projectContext));
+    resolverService.registerTypes(appModelMgr.getApplicationTypes() ?? undefined);
+
+    await storeTestBed.defineTestDataFor('Movie', [
+      { title: 'Inception', year: 2010 },
+      { title: 'The Matrix', year: 1999 }
+    ]);
+
+    const harness = await RouterTestingHarness.create();
+    component = await harness.navigateByUrl('/action/workflow:MovieCarousel', EntityManagerComponent);
+    harness.fixture.detectChanges();
+
+    await XtUnitTestHelper.waitFor(() => {
+      return harness.fixture.debugElement.query(By.directive(CarouselObjectSetComponent)) != null;
+    });
+
+    const carouselText = harness.fixture.debugElement.query(By.directive(CarouselObjectSetComponent)).nativeElement.textContent as string;
+    expect(carouselText).toContain('Inception');
+    expect(carouselText).toContain('The Matrix');
   });
 
 });

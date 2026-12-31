@@ -52,14 +52,17 @@ export class DefaultPrimitiveComponent extends XtSimpleComponent implements OnDe
           // The type has not been set, so let's see if we can guess it from the value
       const val = this.context().value();  // We don't use this.getValue(), as it returns a cached value
       if (val == null) {   // We really can't know the type
-        if (this.valueSubscription==null) {
+        if (this.valueSubscription==null && this.isInForm()) {
           // Let's make sure a change of the value is taken into account
           runInInjectionContext(this.injector, () => {
-            this.valueSubscription=this.formControl().valueChanges.subscribe({
-              next: () => {
-                this.recalculate.update((val) => !val);
-              }
-            });
+            const control = this.formGroupIfAny()?.get(this.componentNameInForm());
+            if (control != null) {
+              this.valueSubscription = control.valueChanges.subscribe({
+                next: () => {
+                  this.recalculate.update((val) => !val);
+                }
+              });
+            }
           });
         }
         return val;

@@ -31,6 +31,7 @@ export class EntityManagerComponent {
     return this.entityNameInput();
   });
 
+  protected readonly actionId = signal<string | undefined>(undefined);
   protected readonly workflowConfig = signal<DcWorkflowModel | undefined>(undefined);
 
   constructor() {
@@ -39,11 +40,18 @@ export class EntityManagerComponent {
     ).subscribe(params => {
 //      console.debug("Changed entity name", params);
       this.entityName.set(params.get("entityName")??undefined);
+      this.actionId.set(params.get("actionId")??undefined);
       this.updateWorkflow();
     });
   }
 
   updateWorkflow () {
+    const actionId = this.actionId();
+    if (actionId != null) {
+      // The workflow to run comes from the plugin-defined action.
+      this.workflowConfig.set(this.applicationModel.getAction(actionId)?.info.workflow as DcWorkflowModel | undefined);
+      return;
+    }
 //    console.debug("EntityManager Start Updateworkflow");
     const entityName = this.entityName();
     if (entityName != null) {

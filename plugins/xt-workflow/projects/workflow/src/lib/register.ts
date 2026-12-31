@@ -17,11 +17,13 @@ export function registerWorkflowPlugin (resolverService:XtResolverService):boole
     workflows: [{
         name:'wfwListDetails',
         class:ListDetailsComponent,
-        workflowsHandled:['list-detail']
+        workflowsHandled:['list-detail'],
+        icon:'pi pi-list'
       },{
       name:'wfwCarousel',
       class:CarouselComponent,
-      workflowsHandled:['carousel']
+      workflowsHandled:['carousel'],
+      icon:'pi pi-th-large'
     }
     ]
   })

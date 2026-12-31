@@ -18,6 +18,7 @@ import { XtResolver } from '../resolver/xt-resolver';
 import { XtComponent } from '../xt-component';
 import { XtAction } from '../action/xt-action';
 import { XtActionHandler, XtActionResult } from '../action/xt-action-handler';
+import { XT_PROJECT_TYPE, XT_PROJECT_TYPE_INFO } from '../definitions/project-definition';
 import { IStoreManager, StoreSupport } from '../store/store-support';
 import { firstValueFrom, Observable } from 'rxjs';
 
@@ -54,6 +55,11 @@ export class XtResolverService {
       this.resolver=new XtRegistryResolver (this.pluginRegistry, this.typeResolver);
     } else this.resolver=this.baseResolver;
 
+    // The 'project' root type is always available so plugins can contribute
+    // action items for the project definition carried by its context value.
+    if (this.typeResolver.findType(XT_PROJECT_TYPE) == null) {
+      this.registerTypes(XT_PROJECT_TYPE_INFO);
+    }
   }
 
   /**
@@ -146,7 +152,10 @@ export class XtResolverService {
 
 
   /**
-   * Calculates all the possible actions for a given context
+   * Calculates all the possible actions for a given context.
+   * Action handlers implementing `listActions` dynamically calculate the
+   * actions for the context; otherwise the statically registered action infos
+   * for the context's value type are turned into `XtAction`s.
    * @param context
    * @param onlyVisible
    */
@@ -158,10 +167,26 @@ export class XtResolverService {
 
     if (context.valueType!=null) {
       const actionInfos = this.pluginRegistry.listActionInfos<T>(context.valueType);
-      const actions = actionInfos.map((info) => {
-        const ret = new XtAction(info.name,info.info, true);
-        return ret;
-      });
+      const actions: Array<XtAction<T>> = [];
+      const dynamicHandlers = new Set<any>();
+
+      for (const {info} of actionInfos) {
+        const handlerClass = info?.handlerClass;
+        if (handlerClass == null || dynamicHandlers.has(handlerClass)) continue;
+        if (typeof handlerClass.prototype?.listActions === 'function') {
+          const handler = new handlerClass() as XtActionHandler<T>;
+          dynamicHandlers.add(handlerClass);
+          const calculated = handler.listActions!(context, this);
+          actions.push(...calculated.filter((action) => !onlyVisible || action.info.visible !== false));
+        }
+      }
+
+      for (const {name, info} of actionInfos) {
+        if (dynamicHandlers.has(info?.handlerClass)) continue;
+        if (onlyVisible && !info.visible) continue;
+        actions.push(new XtAction(name, info, true));
+      }
+
       context.listActions.set(actions);
       return actions;
     }

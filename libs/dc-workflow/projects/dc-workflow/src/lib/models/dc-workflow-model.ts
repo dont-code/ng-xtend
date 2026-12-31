@@ -33,16 +33,16 @@ export type DcWorkflowModel = {
   selection?: DcWorkflowSelectionModel,
   /**
    * Report configuration for `workflow: 'report'`.
-   * Either an inline `ReportDefinition` or the name of a report in the
-   * project configuration's `content.creation.reports` map.
+   * Either an inline `ReportDefinition` or the `id` of a report in the
+   * project configuration's `content.creation.reports` array.
    */
   report?: ReportDefinition<any> | string
 }
 
 /** Project-level configuration exposed to workflow plugins by the host application. */
 export type DcProjectConfiguration = {
-  /** Named report definitions declared by the project configuration. */
-  reports?: { [key: string]: ReportDefinition<any> }
+  /** Report definitions declared by the project configuration. */
+  reports?: Array<ReportDefinition<any>>
 }
 
 /**

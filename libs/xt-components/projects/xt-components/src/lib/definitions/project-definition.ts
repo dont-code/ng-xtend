@@ -26,7 +26,7 @@ export type XtProjectCreation = {
   name?: string;
   entities?: Array<XtProjectEntity>;
   workflows?: { [key: string]: XtProjectWorkflow };
-  reports?: { [key: string]: AnyReportDefinition };
+  reports?: Array<AnyReportDefinition>;
   sharing?: { with?: string };
 }
 
@@ -56,7 +56,7 @@ export const XT_PROJECT_TYPE_INFO: XtTypeInfo = {
         name: 'string',
         entities: { name: 'string' },
         workflows: { entity: 'string', workflow: 'string', report: 'string' },
-        reports: { title: 'string' }
+        reports: { id: 'string', title: 'string' }
       }
     }
   }

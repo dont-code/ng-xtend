@@ -126,21 +126,16 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
   });
 
   readonly title = computed(() => this.report()?.title ?? '');
-  readonly display = computed<ReportDisplay | undefined>(() => this.report()?.display);
 
   /** All resolved sections (tables, lists, charts) of the report. */
   readonly sections = computed<ResolvedReportSection[]>(() => {
     const definition = this.report();
     if (definition == null) return [];
     const raw = this.rawRows();
-    const entries: ReportSection[] =
-      definition.sections != null && definition.sections.length > 0
-        ? definition.sections
-        : definition.display != null
-          ? [{ display: definition.display }]
-          : [];
+    const entries: ReportSection[] = definition.sections ?? [];
 
-    const sourceType = definition.source.type;
+    // Fall back to the entity name: host apps register each entity as a type.
+    const sourceType = definition.source.type ?? definition.source.entity;
     return entries.map((section, index) => {
       const display = section.display;
       const groupSpecs = this.groupSpecs(section.groupBy ?? definition.groupBy);
@@ -185,8 +180,7 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
     const candidate = value as any;
     return (
       candidate.source?.entity != null &&
-      (candidate.display?.kind != null ||
-        (Array.isArray(candidate.sections) && candidate.sections.length > 0))
+      Array.isArray(candidate.sections)
     );
   }
 
@@ -204,7 +198,9 @@ export class ReportViewerComponent extends XtSimpleComponent<ReportDefinition | 
    * delegate their presentation to any plugin-registered component.
    */
   cellContext(value: unknown, type?: string): XtContext<any> | undefined {
-    if( (value==null) && (type==null)) return undefined;
+    // Leave empty cells to the plain-text fallback: XtBaseContext.setDisplayValue
+    // ignores `undefined`, which would leave displayValue() throwing in <xt-render-sub>.
+    if (value == null) return undefined;
     const valueType = resolvedTypeName(value, type);
     const context = new XtBaseContext<any>('INLINE_VIEW');
     context.setDisplayValue(value, valueType);

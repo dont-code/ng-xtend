@@ -12,7 +12,9 @@ Include this library in all your projects using ng-xtend.
 rendered by `xt-plugin-report`:
 
 - **source** – store entity (and optional provider name) plus base filters.
-- **display** (single view) or **sections[]** (multiple tables, lists and charts).
+- **id** – unique report identifier, referenced by `workflow: 'report'` configs.
+- **sections[]** – visual sections (tables, lists and charts); a single-view
+  report declares one section.
 - **filters / sortBy / groupBy / limit** – data transformations, overridable per section.
 - **sortBy[].fieldPart / groupBy.fieldPart / display.columns[].fieldPart** –
   `ReportFieldPart.Year | Month | Week | Day` for UTC-chronological date parts
@@ -25,14 +27,22 @@ rendered by `xt-plugin-report`:
 
 ```ts
 const salesByCategory: ReportDefinition<Sale> = {
+  id: 'sales-by-category',
   title: 'Sales by category',
   source: { entity: 'sales' },
-  groupBy: {
-    field: 'category',
-    headerRows: true,
-    aggregates: [{ field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' }],
-  },
-  display: { kind: 'table', columns: [{ field: 'date' }, { field: 'product' }, { field: 'amount' }] },
+  sections: [
+    {
+      groupBy: {
+        field: 'category',
+        headerRows: true,
+        aggregates: [{ field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' }],
+      },
+      display: {
+        kind: 'table',
+        columns: [{ field: 'date' }, { field: 'product' }, { field: 'amount' }],
+      },
+    },
+  ],
 };
 ```
 

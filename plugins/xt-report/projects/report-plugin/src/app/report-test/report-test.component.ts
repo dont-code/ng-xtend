@@ -63,13 +63,13 @@ export class ReportTestComponent implements OnInit {
   readonly workflowConfig = computed<DcWorkflowModel>(() => ({
     entity: 'sales',
     workflow: 'report',
-    report: 'sales-report',
+    report: this.report().id,
   }));
 
   constructor() {
     effect(() => {
-      // The report workflow reads the named report from the project configuration.
-      this.demoProjectConfig.setReport('sales-report', this.report());
+      // The report workflow looks up the report by its id in the project configuration.
+      this.demoProjectConfig.setReport(this.report());
     });
   }
 
@@ -198,23 +198,27 @@ export class ReportTestComponent implements OnInit {
       return {
         ...base,
         title: `Sales by category (${chartType} chart)`,
-        sortBy: [{ field: 'category', direction: ReportSortDirection.Ascending }],
-        groupBy: {
-          field: 'category',
-          aggregates: [
-            { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total', type: 'demo-money-amount' },
-            { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
-          ],
-        },
-        display: {
-          kind: 'graph',
-          type: chartType,
-          xField: 'category',
-          yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales', type: 'demo-money-amount' }],
-          xLabel: 'Category',
-          yLabel: 'Amount',
-          colors: chartColors,
-        },
+        sections: [
+          {
+            sortBy: [{ field: 'category', direction: ReportSortDirection.Ascending }],
+            groupBy: {
+              field: 'category',
+              aggregates: [
+                { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total', type: 'demo-money-amount' },
+                { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
+              ],
+            },
+            display: {
+              kind: 'graph',
+              type: chartType,
+              xField: 'category',
+              yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales', type: 'demo-money-amount' }],
+              xLabel: 'Category',
+              yLabel: 'Amount',
+              colors: chartColors,
+            },
+          },
+        ],
       };
     }
 
@@ -222,26 +226,30 @@ export class ReportTestComponent implements OnInit {
       return {
         ...base,
         title: `Sales by month (${chartType} chart)`,
-        sortBy: [
-          { field: 'date', fieldPart: ReportFieldPart.Month, direction: ReportSortDirection.Ascending },
+        sections: [
+          {
+            sortBy: [
+              { field: 'date', fieldPart: ReportFieldPart.Month, direction: ReportSortDirection.Ascending },
+            ],
+            groupBy: {
+              field: 'date',
+              fieldPart: ReportFieldPart.Month,
+              aggregates: [
+                { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+                { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
+              ],
+            },
+            display: {
+              kind: 'graph',
+              type: chartType,
+              xField: 'date',
+              yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
+              xLabel: 'Month',
+              yLabel: 'Amount',
+              colors: chartColors,
+            },
+          },
         ],
-        groupBy: {
-          field: 'date',
-          fieldPart: ReportFieldPart.Month,
-          aggregates: [
-            { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
-            { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
-          ],
-        },
-        display: {
-          kind: 'graph',
-          type: chartType,
-          xField: 'date',
-          yFields: [{ field: 'amount', aggregate: ReportAggregateOperation.Sum, label: 'Total sales' }],
-          xLabel: 'Month',
-          yLabel: 'Amount',
-          colors: chartColors,
-        },
       };
     }
 
@@ -249,12 +257,16 @@ export class ReportTestComponent implements OnInit {
       return {
         ...base,
         title: 'Sales list',
-        sortBy: [{ field: 'amount', direction: ReportSortDirection.Descending }],
-        display: {
-          kind: 'list',
-          titleField: 'product',
-          fields: [...TABLE_COLUMNS],
-        },
+        sections: [
+          {
+            sortBy: [{ field: 'amount', direction: ReportSortDirection.Descending }],
+            display: {
+              kind: 'list',
+              titleField: 'product',
+              fields: [...TABLE_COLUMNS],
+            },
+          },
+        ],
       };
     }
 
@@ -267,27 +279,35 @@ export class ReportTestComponent implements OnInit {
       return {
         ...base,
         title: 'Sales grouped by category',
-        sortBy: [
-          { field: 'category', direction: ReportSortDirection.Ascending },
-          { field: 'date', fieldPart: ReportFieldPart.Day, direction: ReportSortDirection.Descending },
+        sections: [
+          {
+            sortBy: [
+              { field: 'category', direction: ReportSortDirection.Ascending },
+              { field: 'date', fieldPart: ReportFieldPart.Day, direction: ReportSortDirection.Descending },
+            ],
+            groupBy: {
+              field: 'category',
+              headerRows: true,
+              aggregates: [
+                { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
+                { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
+              ],
+            },
+            display: tableDisplay,
+          },
         ],
-        groupBy: {
-          field: 'category',
-          headerRows: true,
-          aggregates: [
-            { field: 'amount', operation: ReportAggregateOperation.Sum, label: 'Total' },
-            { field: 'amount', operation: ReportAggregateOperation.Count, label: 'Orders' },
-          ],
-        },
-        display: tableDisplay,
       };
     }
 
     return {
       ...base,
       title: 'Sales table',
-      sortBy: [{ field: 'date', fieldPart: ReportFieldPart.Day, direction: ReportSortDirection.Descending }],
-      display: tableDisplay,
+      sections: [
+        {
+          sortBy: [{ field: 'date', fieldPart: ReportFieldPart.Day, direction: ReportSortDirection.Descending }],
+          display: tableDisplay,
+        },
+      ],
     };
   }
 }

@@ -6,11 +6,11 @@
   "content": {
     "creation": {
       "type": "Application",
-      "name": "Dons",
+      "name": "TestDons",
       "entities": [
         {
           "from": "",
-          "name": "Versement",
+          "name": "TestDon",
           "fields": [
             {
               "name": "Montant",
@@ -18,7 +18,7 @@
             },
             {
               "name": "Qui",
-              "type": "string"
+              "type": "category"
             },
             {
               "type": "date",
@@ -37,8 +37,93 @@
       ],
       "sharing": {
         "with": "Dont-code users"
-      }
-
+      }, "reports": [
+        {
+          "id": "per-year",
+          "source": {
+            "entity": "TestDon"
+          },
+          "title": "Synthèse des Dons",
+          "sections": [ {
+            "title": "Par année",
+            "sortBy": [
+              {
+                "field": "Quand"
+              }
+            ],
+            "groupBy": {
+              "field": "Quand",
+              "fieldPart": "Year",
+              "aggregates": [
+                {
+                  "field": "Montant",
+                  "operation": "Sum"
+                }
+              ]
+            },
+            "display": {
+              "kind": "graph",
+              "type": "bar",
+              "xField": "Quand",
+              "yFields": [{ "field": "Montant", "aggregate": "Sum" }]
+            }
+          },{
+            "title": "Nombre",
+            "sortBy": [
+              {
+                "field": "Quand"
+              }
+            ],
+            "groupBy": {
+              "field": "Quand",
+              "fieldPart": "Year",
+              "aggregates": [
+                {
+                  "field": "Montant",
+                  "operation": "Count"
+                }
+              ]
+            },
+            "display": {
+              "kind": "graph",
+              "type": "pie",
+              "xField": "Quand",
+              "yFields": [{ "field": "Montant", "aggregate": "Count", "label": "Nombre" }]
+            }
+          },{
+            "title": "Table",
+            "sortBy": [
+              {
+                "field": "Quand"
+              }
+            ],
+            "groupBy": {
+              "field": "Quand",
+              "fieldPart": "Year",
+              "headerRows": true,
+              "aggregates": [
+                {
+                  "field": "Montant",
+                  "operation": "Sum"
+                },
+                {
+                  "field": "Montant",
+                  "operation": "Count"
+                }
+              ]
+            },
+            "display": {
+              "kind": "table",
+              "columns": [
+                {"field":"Montant"},
+                {"field":"Qui"},
+                {"field":"Quand"}
+              ]
+            }
+          }
+          ]
+        }
+      ]
     }
   }
 }

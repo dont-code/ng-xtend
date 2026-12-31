@@ -99,6 +99,9 @@ export class ApplicationModelManagerService {
   }
 
   protected ensureCompatibility (entity: DcApplicationModel) {
+    // Reports are an array in the current format; convert legacy maps keyed by report id.
+    this.model!.content.creation.reports = this.toReportsArray(this.model!.content.creation.reports);
+
     // Reference types may be declared as OneToMany instead of "ONE-TO-MANY", due to some limitation (bug ?) in the json schema
     for (const entity of this.model?.content?.creation.entities??[]) {
       if (entity.fields!=null) {
@@ -158,7 +161,7 @@ export class ApplicationModelManagerService {
           entities:new Array<DcEntityModel>(),
         sharing: value.content.creation.sharing,
         workflows: value.content.creation.workflows,
-        reports: (value.content.creation as any).reports
+        reports: this.toReportsArray(value.content.creation.reports)
       }}
     } as DcApplicationModel;
 
@@ -193,8 +196,20 @@ export class ApplicationModelManagerService {
     return { reports: this.model?.content?.creation?.reports };
   }
 
-  /** Returns the named report definitions declared by the project configuration. */
-  getReports(): { [key: string]: ReportDefinition<any> } | undefined {
+  /** Returns the report definitions declared by the project configuration. */
+  getReports(): Array<ReportDefinition<any>> | undefined {
     return this.model?.content?.creation?.reports;
+  }
+
+  private toReportsArray(
+    reports?: Array<ReportDefinition<any>> | { [key: string]: ReportDefinition<any> }
+  ): Array<ReportDefinition<any>> | undefined {
+    if (reports == null || Array.isArray(reports)) {
+      return reports;
+    }
+    return Object.entries(reports).map(([key, report]) => ({
+      ...report,
+      id: report.id ?? key
+    }));
   }
 }

@@ -14,9 +14,7 @@ export type DcApplicationModel = {
       workflows?: {
         [key:string]: DcWorkflowModel
       },
-      reports?: {
-        [key:string]: ReportDefinition<any>
-      },
+      reports?: Array<ReportDefinition<any>>,
       sharing?: {
         with: 'Dont-code users'|'No-one'|'Volatile'
       }

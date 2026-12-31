@@ -198,6 +198,8 @@ describe('ReportViewerComponent complex xt-type values', () => {
     // registered primitive/date renderers.
     expect(viewer.cellContext(120)?.displayValue()).toBe(120);
     expect(viewer.cellContext(null)).toBeUndefined();
+    expect(viewer.cellContext(null, 'test-money-amount')).toBeUndefined();
+    expect(viewer.cellContext(undefined, 'test-money-amount')).toBeUndefined();
     expect(viewer.cellContext(value, 'test-money-amount')?.valueType).toBe('test-money-amount');
   });
 

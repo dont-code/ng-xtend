@@ -56,7 +56,7 @@ export function calculateProjectActions<T extends XtProjectDefinition>(
 
   const entities = creation.entities ?? [];
   const workflowEntries = Object.entries(creation.workflows ?? {});
-  const reportEntries = Object.entries(creation.reports ?? {});
+  const reports = Array.isArray(creation.reports) ? creation.reports : [];
   const actions: Array<XtAction<T>> = [];
 
   for (const entity of entities) {
@@ -81,11 +81,11 @@ export function calculateProjectActions<T extends XtProjectDefinition>(
 
     const hasReportWorkflow = entityWorkflows.some(([, wfw]) => wfw.workflow === 'report');
     if (!hasReportWorkflow) {
-      for (const [reportKey, report] of reportEntries) {
+      for (const report of reports) {
         if (reportForEntity(report, entity.name)) {
-          actions.push(projectAction(`report:${reportKey}`, report.title ?? reportKey, {
+          actions.push(projectAction(`report:${report.id}`, report.title ?? report.id, {
             icon: REPORT_ACTION_ICON,
-            workflow: { entity: entity.name, workflow: 'report', report: reportKey }
+            workflow: { entity: entity.name, workflow: 'report', report: report.id }
           }));
         }
       }

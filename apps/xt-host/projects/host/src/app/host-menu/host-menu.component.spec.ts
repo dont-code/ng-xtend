@@ -18,13 +18,14 @@ const PROJECT: DcApplicationModel = {
       workflows: {
         'Book carousel': { entity: 'Book', workflow: 'carousel' }
       },
-      reports: {
-        'book-stats': {
+      reports: [
+        {
+          id: 'book-stats',
           title: 'Book stats',
           source: { entity: 'Book' },
-          display: { kind: 'table' }
+          sections: [{ display: { kind: 'table' } }]
         }
-      }
+      ]
     }
   }
 };

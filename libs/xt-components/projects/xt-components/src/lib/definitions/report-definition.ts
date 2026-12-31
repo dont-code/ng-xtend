@@ -282,8 +282,8 @@ export interface ReportSection<T = Record<string, unknown>> {
  * Common properties of a report definition.
  */
 export interface ReportDefinitionBase<T = Record<string, unknown>> {
-  /** Unique identifier for the report. */
-  id?: string;
+  /** Unique identifier for the report (used to reference it in workflows). */
+  id: string;
   /** Human-readable report title. */
   title: string;
   /** Optional longer description. */
@@ -303,15 +303,15 @@ export interface ReportDefinitionBase<T = Record<string, unknown>> {
 /**
  * A complete, serializable description of a report.
  *
- * A report selects data from a store source and presents it as one `display` or
- * multiple `sections` (tables, lists, charts), with optional filtering, sorting,
- * and grouping. At least one of `display` or `sections` must be provided.
+ * A report selects data from a store source and presents it through its
+ * `sections` (tables, lists, charts — a report with a single view simply has
+ * one section), with optional filtering, sorting, and grouping shared by its
+ * sections as defaults.
  */
-export type ReportDefinition<T = Record<string, unknown>> = ReportDefinitionBase<T> &
-  (
-    | { display: ReportDisplay<T>; sections?: ReportSection<T>[] }
-    | { display?: ReportDisplay<T>; sections: ReportSection<T>[] }
-  );
+export interface ReportDefinition<T = Record<string, unknown>> extends ReportDefinitionBase<T> {
+  /** Visual sections (tables, lists, charts) of the report. */
+  sections: ReportSection<T>[];
+}
 
 /**
  * A convenience alias for a report definition over an untyped record.

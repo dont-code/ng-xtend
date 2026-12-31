@@ -6,6 +6,7 @@ import {
   inject,
   OnDestroy,
   signal,
+  untracked,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -31,7 +32,7 @@ type Row = Record<string, any>;
  * Workflow that displays a `ReportDefinition` from the project configuration.
  *
  * It resolves the report definition from `DcWorkflowModel.report` (an inline
- * definition or the name of a report in `content.creation.reports`), retrieves
+ * definition or the `id` of a report in `content.creation.reports`), retrieves
  * the raw rows from the store, and passes those rows to `ReportViewerComponent`
  * through the context value field. The viewer itself is store-agnostic.
  */
@@ -85,13 +86,16 @@ export class ReportWorkflowComponent extends AbstractDcWorkflowBase implements O
   readonly definition = computed<ReportDefinition<any> | undefined>(() => {
     const config = this.config();
     const report = config.report;
+    if (report != null && typeof report !== 'string') return report;
+
+    const configured = this.projectConfiguration?.()?.reports;
+    const reports = Array.isArray(configured) ? configured : [];
+    const byId = (id: string) => reports.find((candidate) => candidate.id === id);
     if (typeof report === 'string') {
-      return this.projectConfiguration?.()?.reports?.[report];
+      return byId(report);
     }
-    if (report != null) return report;
-    // Convenience: a named report in project configuration matching the entity or workflow.
-    const reports = this.projectConfiguration?.()?.reports;
-    return reports?.[config.entity] ?? reports?.[config.workflow];
+    // Convenience: a report in project configuration whose id matches the entity or workflow.
+    return byId(config.entity) ?? byId(config.workflow);
   });
 
   constructor() {
@@ -99,7 +103,9 @@ export class ReportWorkflowComponent extends AbstractDcWorkflowBase implements O
     this.viewerContext.setDisplayValue([], 'report');
     effect(() => {
       const definition = this.definition();
-      void this.loadRows(definition);
+      // loadRows updates context/signal state; run it untracked so its internal
+      // reads/writes never feed back into this effect's dependencies.
+      untracked(() => void this.loadRows(definition));
     });
   }
 

@@ -33,18 +33,20 @@ const PROJECT: XtProjectDefinition = {
           data: { sort: { name: 'ascending' } }
         }
       },
-      reports: {
-        'book-by-year': {
+      reports: [
+        {
+          id: 'book-by-year',
           title: 'Books per year',
           source: { entity: 'Book' },
-          display: { kind: 'table' }
+          sections: [{ display: { kind: 'table' } }]
         },
-        'author-summary': {
+        {
+          id: 'author-summary',
           title: 'Authors summary',
           source: { entity: 'Author' },
-          display: { kind: 'list' }
+          sections: [{ display: { kind: 'list' } }]
         }
-      }
+      ]
     }
   }
 };
